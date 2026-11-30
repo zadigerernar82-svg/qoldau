@@ -1,0 +1,1606 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>QOLDAU</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="QOLDAU — цифрлық кейс-менеджмент. Сенімнен басталған жетістік.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Onest:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: кинематографиялық қою жасыл hero → крем фондағы bento/glass бөлімдер → қою жасыл финал.
+   Түстер: қою жасыл (сенім), крем (жылулық), ақ (ашықтық), алтын (жетістік). */
+:root{
+  --bg:#F5EFE3; --bg2:#ECE3D0; --surface:rgba(255,255,255,.72); --surface-solid:#FFFFFF; --surface-2:rgba(255,255,255,.5);
+  --line:rgba(15,61,46,.13); --ink:#0F231C; --ink2:#4B5F56; --ink3:#7A8A82;
+  --green:#0F3D2E; --green2:#1E5C46; --green-soft:rgba(15,61,46,.08);
+  --gold:#A87C2E; --gold2:#D6B26A; --gold-soft:rgba(184,137,58,.14);
+  --btn:#0F3D2E; --btn-ink:#F7F1E3; --ok:#2E7D57; --ok-soft:rgba(46,125,87,.12); --plan:#A06A16; --plan-soft:rgba(176,120,30,.13); --dec:#3B5E9A; --dec-soft:rgba(59,94,154,.12);
+  --shadow:0 24px 60px -28px rgba(15,61,46,.35); --shadow-sm:0 8px 24px -14px rgba(15,61,46,.3);
+  --f-display:"Cormorant Garamond", "Times New Roman", Georgia, serif;
+  --f-body:"Onest", "Segoe UI", Roboto, Arial, sans-serif;
+  --f-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#07120D; --bg2:#0B1B14; --surface:rgba(22,44,35,.62); --surface-solid:#10231B; --surface-2:rgba(22,44,35,.4);
+  --line:rgba(214,178,106,.15); --ink:#EFE9DC; --ink2:#AEBDB4; --ink3:#7F918A;
+  --green:#8ACBA9; --green2:#6FB592; --green-soft:rgba(138,203,169,.1);
+  --gold:#DDBB74; --gold2:#E9CD8E; --gold-soft:rgba(221,187,116,.13);
+  --btn:#D6B26A; --btn-ink:#0B1B14; --ok:#7BCFA0; --ok-soft:rgba(123,207,160,.13); --plan:#E5B566; --plan-soft:rgba(229,181,102,.14); --dec:#9DB7EA; --dec-soft:rgba(157,183,234,.13);
+  --shadow:0 24px 60px -28px rgba(0,0,0,.7); --shadow-sm:0 8px 24px -14px rgba(0,0,0,.6); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#07120D; --bg2:#0B1B14; --surface:rgba(22,44,35,.62); --surface-solid:#10231B; --surface-2:rgba(22,44,35,.4);
+  --line:rgba(214,178,106,.15); --ink:#EFE9DC; --ink2:#AEBDB4; --ink3:#7F918A;
+  --green:#8ACBA9; --green2:#6FB592; --green-soft:rgba(138,203,169,.1);
+  --gold:#DDBB74; --gold2:#E9CD8E; --gold-soft:rgba(221,187,116,.13);
+  --btn:#D6B26A; --btn-ink:#0B1B14; --ok:#7BCFA0; --ok-soft:rgba(123,207,160,.13); --plan:#E5B566; --plan-soft:rgba(229,181,102,.14); --dec:#9DB7EA; --dec-soft:rgba(157,183,234,.13);
+  --shadow:0 24px 60px -28px rgba(0,0,0,.7); --shadow-sm:0 8px 24px -14px rgba(0,0,0,.6); color-scheme:dark;
+}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:#0B2219}
+h1,h2,h3{text-wrap:balance}
+.wrap{max-width:1200px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (min-width:768px){.wrap{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}}
+.serif{font-family:var(--f-display)}
+.mono{font-family:var(--f-mono);letter-spacing:.08em;text-transform:uppercase;font-size:11.5px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.glass{background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);box-shadow:var(--shadow-sm)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.lift{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
+.lift:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.btn{display:inline-flex;align-items:center;gap:.6rem;border-radius:999px;padding:.85rem 1.4rem;font-weight:600;font-size:15px;transition:transform .25s,background .25s,box-shadow .25s,color .25s;cursor:pointer;border:1px solid transparent;line-height:1.2}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--btn);color:var(--btn-ink)}
+.btn-primary:hover{box-shadow:0 12px 30px -12px var(--gold)}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{background:var(--green-soft)}
+.btn-sm{padding:.55rem 1rem;font-size:13.5px}
+.icon-btn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);color:var(--ink);background:var(--surface-2);transition:background .2s,transform .2s;cursor:pointer}
+.icon-btn:hover{background:var(--green-soft)}
+.icon-btn.hidden{display:none}
+@media(min-width:768px){.icon-btn.md\:inline-grid{display:inline-grid}}
+@media(min-width:1280px){.icon-btn.xl\:hidden{display:none}}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
+.chip{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .7rem;border-radius:999px;font-size:12.5px;font-weight:600;line-height:1.3}
+.st-ok{background:var(--ok-soft);color:var(--ok)}
+.st-plan{background:var(--plan-soft);color:var(--plan)}
+.st-dec{background:var(--dec-soft);color:var(--dec)}
+.st-author{background:var(--gold-soft);color:var(--gold)}
+.section{padding-block:clamp(72px,10vw,140px);position:relative;scroll-margin-top:70px}
+.h2{font-family:var(--f-body);font-weight:700;font-size:clamp(30px,4.6vw,54px);line-height:1.08;letter-spacing:-.02em}
+.h2 em{font-family:var(--f-display);font-style:italic;font-weight:600;color:var(--gold);letter-spacing:0;font-size:1.12em}
+.lead{color:var(--ink2);font-size:clamp(16px,1.6vw,19px);max-width:62ch}
+.muted{color:var(--ink2)}
+.hair{border-top:1px solid var(--line)}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.masonry{columns:1;column-gap:16px}
+@media(min-width:640px){.masonry{columns:2}}
+@media(min-width:1024px){.masonry{columns:3}}
+.masonry>*{break-inside:avoid;margin-bottom:16px}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:15px}
+.tbl th,.tbl td{padding:14px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.tbl th{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:500}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.nums{font-variant-numeric:tabular-nums}
+/* Презентация режимі */
+.presenting .section{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.presenting{scroll-snap-type:y proximity}
+.presenting .section,.presenting #top{scroll-snap-align:start}
+/* PDF үшін жасырын бет */
+#pdf-sheet{position:fixed;left:-12000px;top:0;width:794px;background:#fff;color:#14241d;font-family:var(--f-body)}
+.thin-scroll::-webkit-scrollbar{width:6px}.thin-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+<div id="pdf-root"></div>
+
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config={corePlugins:{preflight:true},theme:{extend:{}}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+<script>window.react = window.React;</script>
+<script src="https://unpkg.com/lucide-react@0.263.1/dist/umd/lucide-react.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script type="text/babel" data-presets="react">
+/* =====================================================================
+   1. БАПТАУЛАР (CONFIG) — фото, видео, логотип, мәтінді осы жерден ауыстырыңыз
+   ===================================================================== */
+const CONFIG = {
+  brand: "QOLDAU",
+  subtitle: "цифрлық кейс-менеджмент",
+  title: "Сенімнен басталған жетістік",
+  slogan: "Бір оқушы. Бірлескен қолдау. Жарқын болашақ.",
+  // Мектеп атауы мен логотипі: құпиялылық үшін әдепкі бойынша бос.
+  // Жариялауға рұқсат болса, толтырыңыз. logo — суреттің жолы немесе data:URI.
+  school: { name: "", logo: "" },
+  author: "Әлеуметтік педагог",          // Автордың аты-жөнін қаласаңыз жазыңыз
+  siteUrl: "",                            // Жарияланған сайттың URL мекенжайы (QR-код үшін)
+  video: {
+    src: "",                              // Мысалы: "video/qoldau.mp4" (сайтпен бірге жарияланған файл)
+    poster: "",
+    title: "Сенімнен басталған жетістік",
+    duration: "≈ 3–5 минут"
+  },
+  // Фотогалерея. src бос болса — placeholder көрсетіледі.
+  // consent: "бар" | "күтілуде" — фотоны тек келісім болса ғана қосыңыз.
+  gallery: [
+    { id:1, src:"", year:"Балалық шақ", title:"Балалық шақ", caption:"Отбасылық мұрағаттан фото (ата-ана келісімімен)", consent:"күтілуде", h:320 },
+    { id:2, src:"", year:"Мектеп жылдары", title:"Мектептегі алғашқы күндер", caption:"Мектеп өміріндегі сәт", consent:"күтілуде", h:240 },
+    { id:3, src:"", year:"Қолдау кезеңі", title:"Мамандардың бірлескен отырысы", caption:"Психологиялық қолдау тобының отырысы (жүздері көрсетілмейді)", consent:"күтілуде", h:280 },
+    { id:4, src:"", year:"Қолдау кезеңі", title:"Психологпен жеке жұмыс", caption:"Жеке сұхбат пен кеңес беру кабинеті", consent:"күтілуде", h:360 },
+    { id:5, src:"", year:"Мектеп жылдары", title:"Сынып ұжымы", caption:"Сыныптастармен бірге (оқушы анонимді)", consent:"күтілуде", h:260 },
+    { id:6, src:"", year:"Қолдау кезеңі", title:"Үйірме және кәсіби бағдар", caption:"Сала мамандарымен кездесу", consent:"күтілуде", h:300 },
+    { id:7, src:"", year:"Түлек", title:"Мектеппен қоштасу", caption:"Мектеп бітіру сәті", consent:"күтілуде", h:240 },
+    { id:8, src:"", year:"Студенттік өмір", title:"Студенттік өмірге қадам", caption:"Университеттегі алғашқы күндер", consent:"күтілуде", h:330 }
+  ]
+};
+
+/* =====================================================================
+   2. КЕЙС ДЕРЕКТЕРІ — тіркелген Word құжатынан (жеке деректерсіз)
+   Дереккөздер: Дабыл парағы, ПҚ тобының №5 хаттамасы, Іс-шара жоспары,
+   Кейс картасы, Бағалау парақтары, Дербес жоспар.
+   status: "ok" — құжатта орындалғаны көрсетілген; "dec" — хаттамада шешім ретінде бекітілген;
+           "plan" — жоспарда бар, растайтын құжат әлі тіркелмеген; "author" — автордың мәліметі.
+   ===================================================================== */
+const STATUS = {
+  ok:     { label:"Құжатпен расталған", cls:"st-ok",     icon:"CheckCircle2" },
+  dec:    { label:"Хаттама шешімі",     cls:"st-dec",    icon:"FileCheck" },
+  plan:   { label:"Жоспарланған",       cls:"st-plan",   icon:"Clock" },
+  author: { label:"Автордың мәліметі",  cls:"st-author", icon:"Info" }
+};
+
+const PASSPORT = [
+  { k:"Кейс түрі", v:"Әлеуметтік-педагогикалық сүйемелдеу" },
+  { k:"Оқушы", v:"11-сынып оқушысы (анонимді)" },
+  { k:"Қолдау тобына алу негізі", v:"Денсаулық ерекшелігі" },
+  { k:"Кейс-менеджер", v:"Әлеуметтік педагог" },
+  { k:"Дербес жоспар мерзімі", v:"Ақпан – сәуір, 2 ай" },
+  { k:"Бүгінгі нәтиже", v:"Мектепті бітіріп, студент атанды" }
+];
+
+const PROBLEM = [
+  { icon:"HeartPulse", title:"Денсаулық ерекшелігі", size:"lg",
+    text:"Таңдай құрылымының ерекшелігі сөйлеу барысында қиындық тудырады. Оқушы психологиялық қолдау тобына дәл осы негізбен алынды.",
+    note:"Медициналық мәліметтер тек ата-ана келісімімен, мектеп медбикесі арқылы нақтыланады." },
+  { icon:"MessageCircle", title:"Қарым-қатынастағы қиындықтар",
+    text:"Күнделікті өмірде, қарым-қатынас жасауда және оқу үдерісінде кездесуі мүмкін қиындықтар ескерілді. Басты міндет: кемсіту мен шеттетуге жол бермеу." },
+  { icon:"Home", title:"Отбасылық және әлеуметтік жағдай",
+    text:"Отбасының әлеуметтік жағдайы орташа, табыс көзі шектеулі. Отбасы өз үйінде тұрады, тұрмыс жағдайы талапқа сай. Ата-ана баланың қауіпсіздігі мен тәртібіне жоғары жауапкершілікпен қарайды." },
+  { icon:"HeartHandshake", title:"Жеке қолдауға қажеттілік",
+    text:"Эмоциялық жағдайын назарда ұстау, өзіне деген сенімін нығайту, мектеп ортасында еркін сезінуіне жағдай жасау қажет болды." },
+  { icon:"Compass", title:"Қабілеті мен болашақ мақсаттары", size:"wide",
+    text:"Сынып жетекшісінің сипаттамасы бойынша үздік оқушы, сыныптастарымен қарым-қатынасы жақсы. Психологтың қорытындысы бойынша өзіне сенімді, болашақ мамандығына дайындығы жақсы, алдына үлкен мақсат қоя біледі." }
+];
+
+const TIMELINE = [
+  { n:1, icon:"Search", title:"Мәселені анықтау", status:"ok", doc:"Дабыл парағы",
+    who:"Директордың тәрбие ісі жөніндегі орынбасары, әлеуметтік педагог",
+    points:["Психологиялық қызметке дабыл парағы толтырылды.","Қолдау тобына алу себебі: оқушының денсаулық ерекшелігі.","Отбасының нақты жағдайына алғашқы баға берілді."] },
+  { n:2, icon:"ClipboardList", title:"Әлеуметтік жағдайды зерттеу", status:"ok", doc:"Кейс картасы, бағалау парақтары",
+    who:"Әлеуметтік педагог, педагог-психолог, сынып жетекшісі, медбике",
+    points:["Отбасының тұрғын үй-тұрмыстық жағдайы мен психологиялық климаты сипатталды.","Балаға және ата-анаға арналған қажеттілікті бағалау парақтары толтырылды.","Қорытынды: оқушы өз бетінше әрекет ете алады, әлеуметтік қарым-қатынасы сақталған, өмір сүру жағдайы қалыпты."] },
+  { n:3, icon:"Users", title:"Мамандардың бірлескен отырысы", status:"ok", doc:"Психологиялық қолдау тобының №5 хаттамасы",
+    who:"Тәрбие ісі жөніндегі орынбасарлар, психологтар, әлеуметтік педагог, сынып жетекшісі, медбике, қосымша білім беру маманы",
+    points:["Оқушыға жан-жақты қолдау көрсету мәселесі қаралды.","Жұмыс әдептілік, түсіністік, ізеттілік және құпиялылық қағидаттарымен жүргізілетіні белгіленді.","Әр маманның міндетін айқындайтын 9 тармақтан тұратын шешім қабылданды."] },
+  { n:4, icon:"FileText", title:"Дербес жоспар әзірлеу", status:"ok", doc:"Дербес жоспар",
+    who:"Психологиялық қолдау тобының мүшелері",
+    points:["Ата-ана келісімімен кейс ашылды.","Жоспар 2 айға (ақпан – сәуір) әзірленді.","Бағыттар: әлеуметтік қарым-қатынас пен отбасы, денсаулық, білім және даму, кәсіби бағдар. Әр бағытқа жауапты, мерзімділік және сапа индикаторы белгіленді."] },
+  { n:5, icon:"HeartHandshake", title:"Психологиялық және әлеуметтік қолдау", status:"ok", doc:"Дербес жоспардың сапа индикаторлары",
+    who:"Педагог-психолог, әлеуметтік педагог, сынып жетекшісі, тәрбие орынбасары",
+    points:["Оқушымен жеке сұхбат пен кеңес жүргізілді.","Стресстің алдын алу және мазасыздықты болдырмау бойынша кеңестер берілді.","Отбасының тұрмыс жағдайына рейд жүргізіліп, ата-анаға кеңес берілді.","Оқушы мектеп үйірмелеріне және кәсіби бағдар кездесулеріне тартылды."] },
+  { n:6, icon:"LineChart", title:"Нәтижелерді бақылау", status:"plan", doc:"Анықтамалар, фото есеп (тіркеу қажет)",
+    who:"Кейс-менеджер, сынып жетекшісі, медбике",
+    points:["Эмоциялық жағдай, қарым-қатынас, денсаулық айына бір рет бақыланды (жоспар бойынша).","Іс-шара жоспарының 9-қадамы: жұмысты нәтижеге жеткенше жалғастыру, кейсті жабу немесе әрі қарай сүйемелдеу.","Қорытынды анықтамалар мен фото есеп осы құжатта жоқ. Оларды тіркеген соң мәртебе «расталған» болады."] },
+  { n:7, icon:"GraduationCap", title:"Студенттік өмірге қадам", status:"author", doc:"Автордың мәліметі",
+    who:"Түлек",
+    points:["Оқушы мектепті аяқтап, білімін жалғастырды.","Бүгінде студент.","Растайтын құжатты (мысалы, оқуға қабылдану туралы анықтаманы) ата-ана келісімімен қосуға болады."] }
+];
+
+const TEAM = [
+  { id:"soc", icon:"User", role:"Әлеуметтік педагог", short:"Кейс-менеджер",
+    duties:["Оқушының әлеуметтік жағдайын зерделеу","Отбасымен байланыс орнату","Ата-анамен бірлесіп қолдау шараларын ұйымдастыру","Қажет болса тиісті мамандармен байланыс жасау"],
+    done:["Кейс картасы мен бағалау парақтарын толтырды","Отбасына барып, тұрмыс жағдайына рейд жүргізді","Ата-анаға оқушы жағдайына байланысты кеңес берді"],
+    proof:[["ok","Кейс картасы, бағалау парақтары"],["ok","Дербес жоспардағы индикатор: «рейд жүргізілді»"]] },
+  { id:"dep", icon:"Shield", role:"Директордың тәрбие ісі жөніндегі орынбасары", short:"Үйлестіру",
+    duties:["Мәселені отырыста көтеру және қолдауды ұйымдастыру","Әдептілік, ізеттілік, құпиялылық қағидаттарын қамтамасыз ету","Үйірмелерге тарту, кәсіби бағдар кездесулерін ұйымдастыру"],
+    done:["Дабыл парағын толтыруды ұйымдастырды","Отырыста баяндама жасап, жан-жақты қолдау қажеттігін негіздеді","Дербес жоспардың бірнеше бағытына жауапты болды"],
+    proof:[["ok","Дабыл парағы, №5 хаттама"],["dec","Нәтиже мектеп әкімшілігінің бақылауында болады"]] },
+  { id:"psy", icon:"Brain", role:"Педагог-психолог", short:"Психологиялық қолдау",
+    duties:["Эмоциялық жағдайды назарда ұстау","Жеке психологиялық кеңес беру","Өзін-өзі бағалауын және өзіне деген сенімін арттыру"],
+    done:["Оқушымен жеке сұхбат пен кеңес жүргізді","Стресстің алдын алу бойынша кеңестер берді","Оқушымен сенімді қарым-қатынас орнатты"],
+    proof:[["ok","Индикатор: «жеке сұхбат, кеңес жүргізілді»"],["ok","Хаттамадағы сипаттама: өзіне сенімді, мақсаты айқын"]] },
+  { id:"cls", icon:"School", role:"Сынып жетекшісі", short:"Күнделікті бақылау",
+    duties:["Сабаққа қатысуын, оқу үлгерімін бақылау","Сыныптағы қарым-қатынасты қадағалау","Кемсітуге, мазақтауға жол бермеу, жағымды ахуал қалыптастыру"],
+    done:["Сынып ұжымында өзара сыйластық қалыптастырды","Оқушының іс-әрекетіне айына бір рет бақылау жасады"],
+    proof:[["ok","Индикатор: «іс-әрекетіне бақылау жасалды»"],["dec","Хаттама: кемсітуге жол берілмесін"]] },
+  { id:"nur", icon:"Stethoscope", role:"Мектеп медбикесі", short:"Денсаулық",
+    duties:["Ата-ана келісімімен қажетті ақпаратты нақтылау","Медициналық ұсынымдарды ескеру","Оқу барысында қолайлы жағдай жасау"],
+    done:["Денсаулық жағдайын айына бір рет қадағалады"],
+    proof:[["ok","Индикатор: «денсаулығы үнемі қадағаланды»"],["dec","Хаттама: ата-ана келісімімен маман кеңесіне жүгіну"]] },
+  { id:"par", icon:"Heart", role:"Ата-ана", short:"Отбасы",
+    duties:["Кейс ашуға келісім беру","Мамандармен тұрақты байланыста болу","Баланың қауіпсіздігі мен тәртібін қадағалау"],
+    done:["Кейс ата-ана келісімімен ашылды","Мамандардан кеңес алып отырды"],
+    proof:[["ok","Кейс картасы: ата-ананың жауапкершілігі жоғары"],["ok","Бағалау парағы: ата-ананың мектеппен байланысы — норма"]] }
+];
+
+const QOLDAU = [
+  { l:"Қ", w:"Қиындықты анықтау", icon:"Search",
+    d:"Мәселені ерте байқау: дабыл парағы, бақылау, сынып жетекшісі мен медбикенің ақпараты. Мақсат — баланы «проблема» ретінде емес, қолдауды қажет ететін тұлға ретінде көру.",
+    c:"Кейсте: дабыл парағы толтырылып, қолдау тобына алу негізі нақтыланды." },
+  { l:"О", w:"Отбасымен байланыс орнату", icon:"Home",
+    d:"Ата-анамен сенімді диалог, келісім алу, отбасының ресурсын анықтау. Отбасы — сырттан бақыланатын нысан емес, тең серіктес.",
+    c:"Кейсте: кейс ата-ана келісімімен ашылды, үйге бару және кеңес жүргізілді." },
+  { l:"Л", w:"Лайықты шешім таңдау", icon:"Scale",
+    d:"Мамандардың бірлескен отырысында әр шешімді баланың мүддесі, құпиялылық және әдептілік тұрғысынан таразылау.",
+    c:"Кейсте: №5 хаттамада 9 тармақтан тұратын шешім қабылданды." },
+  { l:"Д", w:"Дербес жұмыс жүргізу", icon:"FileText",
+    d:"Жауаптысы, мерзімі және сапа индикаторы бар дербес жоспар. Әр маман өз бағытын нақты біледі.",
+    c:"Кейсте: 4 бағыт бойынша 2 айлық дербес жоспар құрылды." },
+  { l:"А", w:"Аралық нәтижені бағалау", icon:"LineChart",
+    d:"Айына бір рет мониторинг: эмоциялық жағдай, қарым-қатынас, денсаулық, оқу. Қажет болса жоспар түзетіледі.",
+    c:"Кейсте: бақылау айына бір рет жүргізілді. Ұсыныс: өлшенетін көрсеткіштер қосу." },
+  { l:"У", w:"Уақытылы сүйемелдеу", icon:"Compass",
+    d:"Кейсті асықпай жабу: оқушы келесі білім деңгейіне өткенше сүйемелдеу, кәсіби бағдар, түлекпен келісім бойынша байланыс.",
+    c:"Кейсте: кәсіби бағдар кездесулері өтті. Түлек бүгінде студент." }
+];
+
+// Дербес жұмыс жоспары (Word құжатындағы дербес жоспар + іс-шара жоспары + хаттама шешімдері)
+const PLAN = [
+  { cat:"psy", title:"Психикалық саулығын бақылау, диагностика", goal:"Оқушының психологиялық жай-күйін уақытылы бағалау", who:"Педагог-психолог", act:"Жеке диагностика және сұхбат, мерзімінде", res:"Оқушымен жеке сұхбат, кеңес жүргізілді", status:"ok" },
+  { cat:"psy", title:"Стресстің алдын алу кеңестері", goal:"Мазасыздықты болдырмау, эмоциялық тұрақтылық", who:"Педагог-психолог", act:"Айына бір рет психологиялық кеңес", res:"Оқушының зейіні бақылауда болды", status:"ok" },
+  { cat:"psy", title:"Көңіл-күйін, эмоциялық жағдайын бақылау", goal:"Жағымды эмоциялық жағдайды сақтау", who:"Сынып жетекшісі", act:"Жоспар кезеңінде айына бір рет", res:"Оқушының іс-әрекетіне сырттай бақылау жасалды", status:"ok" },
+  { cat:"soc", title:"Әлеуметтік жағдайды зерттеу", goal:"Қолдау қажеттілігін анықтау", who:"Тәрбие ісі жөніндегі орынбасар", act:"Дабыл парағы, баланың зерттеу парағы", res:"Дабыл парағы мен бағалау парақтары толтырылды", status:"ok" },
+  { cat:"soc", title:"Сыныптағы қарым-қатынасты қадағалау", goal:"Сыныптастармен, мұғалімдермен, достарымен жақсы қарым-қатынас", who:"Тәрбие орынбасары, педагог-ұйымдастырушы, психологтар, сынып жетекшісі", act:"Айына бір рет бақылау", res:"Оқушының психологиялық саулығы бақыланды", status:"ok" },
+  { cat:"soc", title:"Кемсітусіз, жағымды сынып ахуалы", goal:"Мазақтау мен шеттетуге жол бермеу", who:"Сынып жетекшісі", act:"Сынып ұжымымен тұрақты жұмыс", res:"Хаттамада шешім ретінде бекітілді. Сынып жетекшісінің айтуынша, сыныптастарымен қарым-қатынасы жақсы", status:"dec" },
+  { cat:"fam", title:"Отбасына бару, тұрмыстық зерттеу", goal:"Отбасының нақты жағдайын білу", who:"Әлеуметтік педагог, психолог, сынып жетекшісі", act:"Отбасына бару, тұрмыс жағдайын сипаттау", res:"Отбасының тұрмыс жағдайына рейд жүргізілді, кейс картасында сипатталды", status:"ok" },
+  { cat:"fam", title:"Ата-анаға кеңес беру", goal:"Отбасымен бірлескен қолдау", who:"Тәрбие орынбасары, әлеуметтік педагог, психологтар, сынып жетекшісі", act:"Қажеттілігіне қарай кеңес, ақпарат алмасу", res:"Ата-ана тарапынан балаға деген қарым-қатынасқа бақылау жасалды", status:"ok" },
+  { cat:"hlt", title:"Денсаулығын қадағалау", goal:"Физиологиялық және психологиялық жағдайдың қалыпты болуы", who:"Мектеп медбикесі", act:"Айына бір рет", res:"Денсаулығы үнемі қадағаланды", status:"ok" },
+  { cat:"hlt", title:"Медициналық ұсынымдарды ескеру", goal:"Оқуға қолайлы жағдай жасау", who:"Мектеп медбикесі", act:"Ата-ана келісімімен маман кеңесіне жүгіну", res:"Хаттама шешімі ретінде бекітілді", status:"dec" },
+  { cat:"edu", title:"Мектеп үйірмелеріне тарту", goal:"Әлеуметтік белсенділік, бос уақытты тиімді ұйымдастыру", who:"Тәрбие орынбасары, педагог-ұйымдастырушы, сынып жетекшісі", act:"Жоспар кезеңінде үнемі", res:"Бос уақыттағы қызметі қадағаланды", status:"ok" },
+  { cat:"car", title:"Кәсіби бағдар беру", goal:"Болашақ мамандықты саналы таңдау", who:"Оқу ісі жөніндегі орынбасар, сынып жетекшісі, тәрбие орынбасары", act:"Сала мамандарымен кездесу, қосымша сабақтар", res:"Оқушының білім сапасы бақыланды", status:"ok" },
+  { cat:"car", title:"Кейсті жабу немесе әрі қарай сүйемелдеу", goal:"Нәтижені бекіту", who:"Кейс-менеджер", act:"Анықтамалар мен фото есеп дайындау", res:"Жоспарланған көрсеткіш: қорытынды анықтама. Құжат әлі тіркелмеген", status:"plan" }
+];
+const PLAN_FILTERS = [
+  { id:"all", label:"Барлығы", icon:"Layers" },
+  { id:"psy", label:"Психологиялық қолдау", icon:"Brain" },
+  { id:"soc", label:"Әлеуметтік қолдау", icon:"Users" },
+  { id:"fam", label:"Отбасымен жұмыс", icon:"Home" },
+  { id:"hlt", label:"Денсаулық", icon:"HeartPulse" },
+  { id:"edu", label:"Білім және даму", icon:"BookOpen" },
+  { id:"car", label:"Кәсіби бағдар", icon:"Compass" }
+];
+
+const CRITERIA = [
+  { group:"Мазмұнның сапасы мен өзектілігі", items:[
+    ["Көтерілген мәселенің тәрбиелік, әлеуметтік, психологиялық маңызы", "problem"],
+    ["Ұсынылған жоспардың толық әрі нақты болуы", "plan"],
+    ["Тәлімгерлік тәжірибедегі заманауи, өзекті мәселелерді қамту", "toolbox"] ]},
+  { group:"Мәселені талдау және шешімдерді ұсыну", items:[
+    ["Нақты мәселені анықтап, жан-жақты талдау", "timeline"],
+    ["Шешімнің қолданылу мүмкіндігінің дәлелденуі", "team"],
+    ["Шешімдердің оқушыға оң нәтиже беруге бағытталуы", "results"] ]},
+  { group:"Рефлексия және қорытынды", items:[
+    ["Кемшіліктер мен жетістіктерді сын тұрғысынан бағалау", "reflection"],
+    ["Әр әрекеттің нақты нәтижесін қорытындылау", "plan"],
+    ["Өз шешімін басқа әдістермен салыстыру", "compare"] ]},
+  { group:"Креативтілік және жаңашылдық", items:[
+    ["Стандартты емес, ерекше тәсілдерді қолдану", "algorithm"],
+    ["Жаңа, тиімді әдістерді ұсыну", "toolbox"] ]}
+];
+
+const CHAT = [
+  { q:"Кейс жұмысы неден басталады?", a:"Кейс мәселені анықтаудан басталады. Сынып жетекшісі, медбике немесе психолог байқаған белгілер дабыл парағына түседі. Содан кейін әлеуметтік педагог отбасының жағдайын зерделейді, ал мамандар отырысында кейс ашу туралы шешім қабылданады. Кейс тек ата-ана келісімімен ашылады." },
+  { q:"Оқушымен жеке жұмыс қалай жүргізіледі?", a:"Ең алдымен сенім орнатылады: оқушының пікірі тыңдалады, оның мүмкіндіктеріне сүйенеміз. Жеке сұхбат, психологиялық кеңес, стресстің алдын алу жаттығулары қолданылады. Жұмыс әдептілік, ізеттілік және құпиялылық қағидаттарымен жүргізіледі. Оқушыны жалпы сыныптан бөлектемей, оның өзін еркін сезінуіне жағдай жасаймыз." },
+  { q:"Ата-анамен қалай байланыс орнатылады?", a:"Ата-анамен байланыс серіктестік ретінде құрылады: алдымен жеке әңгіме өтіп, кейстің мақсаты түсіндіріледі және жазбаша келісім алынады. Қажет болса үйге барып, тұрмыс жағдайымен танысамыз. Кейін тұрақты кеңес беріп, ақпарат алмасамыз. Ата-ананың баланың қауіпсіздігіне деген жауапкершілігі — басты ресурс." },
+  { q:"Дербес жұмыс жоспары қалай құрылады?", a:"Жоспар бағыттар бойынша құрылады: әлеуметтік қарым-қатынас және отбасы, денсаулық, білім және даму, кәсіби бағдар, қажет болса табыс пен баспана. Әр тармаққа жауапты маман, көлемі мен мерзімділігі (мысалы, айына бір рет) және сапа индикаторы жазылады. Жоспарды барлық мамандар танысып, қол қояды." },
+  { q:"Нәтиже қалай бағаланады?", a:"Нәтиже жоспардағы сапа индикаторлары арқылы бағаланады: жұмыс жүргізілді ме, оқушының жағдайы қалай өзгерді. Айына бір рет мониторинг жасалып, қажет болса жоспар түзетіледі. Соңында кейс-менеджер анықтама мен фото есеп дайындап, кейсті жабу немесе сүйемелдеуді жалғастыру туралы ұсыныс береді. Расталмаған сандарды емес, құжатталған фактілерді ғана көрсетеміз." },
+  { q:"Оқушының құпиялылығы қалай сақталады?", a:"Оқушының аты-жөні, ЖСН, мекенжайы, телефоны және медициналық мәліметтері жария материалдарға енгізілмейді. Ведомствоаралық топ мүшелері дербес деректерді жарияламау туралы келісімге қол қояды. Фотосуреттер тек жазбаша келісім шегінде пайдаланылады." }
+];
+
+/* =====================================================================
+   3. КӨМЕКШІ ФУНКЦИЯЛАР
+   ===================================================================== */
+const { useState, useEffect, useRef, useMemo, useCallback } = React;
+const M = window.Motion || {};
+const motion = M.motion || new Proxy({}, { get: (_, tag) => React.forwardRef((p, r) => { const { initial, animate, whileInView, whileHover, whileTap, exit, transition, viewport, layout, layoutId, style, ...rest } = p; const s = style && typeof style === "object" ? Object.fromEntries(Object.entries(style).filter(([,v]) => typeof v !== "object")) : style; return React.createElement(tag, { ...rest, style: s, ref: r }); }) });
+const AnimatePresence = M.AnimatePresence || (({ children }) => children);
+const MotionConfig = M.MotionConfig || (({ children }) => children);
+const useScroll = M.useScroll || (() => ({ scrollYProgress: 0 }));
+const useTransform = M.useTransform || (() => 0);
+const useSpring = M.useSpring || ((v) => v);
+const L = window.LucideReact || {};
+const Icon = ({ name, size = 20, className = "", strokeWidth = 1.8, ...p }) => { const C = L[name]; return C ? <C size={size} strokeWidth={strokeWidth} className={className} aria-hidden="true" {...p} /> : <span style={{ display: "inline-block", width: size, height: size }} />; };
+
+const ease = [0.2, 0.8, 0.2, 1];
+const Reveal = ({ children, delay = 0, y = 28, className = "", as = "div" }) => {
+  const Comp = motion[as];
+  return <Comp className={className} initial={{ opacity: 0.12, y }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.8, ease, delay }}>{children}</Comp>;
+};
+
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+// Файл сақтау: Claude Artifact ішінде "downloads" мүмкіндігі, жергілікті ашқанда — қарапайым жүктеу
+let downloadsNS;
+const getDownloads = () => {
+  if (downloadsNS !== undefined) return Promise.resolve(downloadsNS);
+  if (!window.claude || !window.claude.use) { downloadsNS = null; return Promise.resolve(null); }
+  return window.claude.use("downloads").then(d => (downloadsNS = d)).catch(() => (downloadsNS = null));
+};
+getDownloads();
+async function saveFile(filename, blob, toast) {
+  const d = await getDownloads();
+  if (d) {
+    try { await d.save({ filename, data: blob }); toast && toast("Файл сақталды: " + filename); return true; }
+    catch (e) { const c = e && e.code; if (c === "declined") { toast && toast("Сақтау тоқтатылды"); return false; } if (c === "rate_limited") { toast && toast("Бірнеше секундтан кейін қайталаңыз"); return false; } }
+  }
+  try {
+    const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast && toast("Файл жүктелді: " + filename); return true;
+  } catch (e) { toast && toast("Бұл көріністе файлды сақтау мүмкін емес. Сайтты браузерде ашып көріңіз."); return false; }
+}
+
+/* ---------- DOCX генераторы (бос үлгілер) ---------- */
+const xesc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const RPR = (b, sz, i) => `<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>${b ? "<w:b/>" : ""}${i ? "<w:i/>" : ""}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>`;
+const P = (t, o = {}) => `<w:p><w:pPr>${o.center ? '<w:jc w:val="center"/>' : ""}<w:spacing w:after="${o.after ?? 120}"/></w:pPr><w:r>${RPR(o.b, o.sz || 24, o.i)}<w:t xml:space="preserve">${xesc(t)}</w:t></w:r></w:p>`;
+const TC = (t, w, head) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${head ? '<w:shd w:val="clear" w:color="auto" w:fill="E8EFE9"/>' : ""}</w:tcPr><w:p><w:r>${RPR(head, 20)}<w:t xml:space="preserve">${xesc(t)}</w:t></w:r></w:p></w:tc>`;
+const TABLE = (head, rows, total = 9600) => {
+  const w = Math.floor(total / head.length);
+  const border = '<w:tblBorders>' + ["top", "left", "bottom", "right", "insideH", "insideV"].map(b => `<w:${b} w:val="single" w:sz="4" w:color="7A8A82"/>`).join("") + '</w:tblBorders>';
+  return `<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/>${border}</w:tblPr><w:tblGrid>${head.map(() => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>` +
+    `<w:tr>${head.map(h => TC(h, w, true)).join("")}</w:tr>` + rows.map(r => `<w:tr><w:trPr><w:trHeight w:val="420"/></w:trPr>${head.map((_, i) => TC(r[i] || "", w, false)).join("")}</w:tr>`).join("") + `</w:tbl>` + P("", { after: 60 });
+};
+const FIELD = (k) => P(k + ": ________________________________________________");
+async function buildDocx(bodyXml) {
+  const zip = new JSZip();
+  zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
+  zip.file("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+  zip.file("word/document.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${bodyXml}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="850" w:bottom="1134" w:left="1418" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+  return zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+}
+const HEADER = (t, sub) => P("QOLDAU — цифрлық әдістемелік сандықша", { sz: 18, i: true, center: true }) + P(t, { b: true, sz: 30, center: true, after: 80 }) + (sub ? P(sub, { sz: 20, i: true, center: true, after: 240 }) : "");
+const FOOT = P("Ескерту: үлгіде оқушының жеке деректері (ЖСН, мекенжай, телефон, медициналық диагноз) жария құжаттарға енгізілмейді. Құжат құпиялылық талаптарына сай сақталады.", { sz: 18, i: true });
+
+const CHECKLIST = [
+  "Мәселе анықталып, дабыл парағы толтырылды",
+  "Ата-анамен алғашқы әңгіме өтті, кейстің мақсаты түсіндірілді",
+  "Ата-ананың жазбаша келісімі алынды",
+  "Отбасының әлеуметтік жағдайы зерделенді (үйге бару, тұрмыстық зерттеу)",
+  "Баланың қажеттілігін бағалау парағы толтырылды",
+  "Психологиялық қолдау тобының отырысы өтіп, хаттама жасалды",
+  "Әр маманның міндеті хаттамада бекітілді",
+  "Дербес жоспар бағыттар бойынша құрылып, мамандар таныстырылды",
+  "Оқушымен жеке сұхбат пен кеңес жүргізілді",
+  "Сыныпта кемсітусіз, жағымды ахуал қалыптастыру жұмыстары жүргізілді",
+  "Ай сайынғы мониторинг жүргізіліп, нәтижелер жазылды",
+  "Дербес деректердің құпиялылығы сақталды",
+  "Қорытынды анықтама мен фото есеп дайындалды",
+  "Кейсті жабу немесе әрі қарай сүйемелдеу туралы шешім қабылданды"
+];
+
+const TEMPLATES = [
+  { id:"case", icon:"FolderOpen", title:"Кейс ашу үлгісі", desc:"Кейс картасы: негіздеме, келісім, қолдау тобының құрамы.", file:"QOLDAU_Kejs_ashu_ulgisi.docx",
+    body:() => HEADER("КЕЙС (ІС) КАРТАСЫ", "Кейс ашу үлгісі") + ["Кейс №", "Ашылған күні", "Кейс-менеджер (лауазымы)", "Оқушының коды (аты-жөнінің орнына)", "Сыныбы", "Қолдау тобына алу негізі", "Әлеуметтік көмекке мұқтаждық негіздері", "Ата-ана келісімі (иә / жоқ, күні)"].map(FIELD).join("") +
+      P("Отбасының жалпы сипаттамасы:", { b: true }) + P("______________________________________________________________________________") + P("Тұрғын үй-материалдық жағдайы:", { b: true }) + P("______________________________________________________________________________") + P("Отбасындағы психологиялық климат:", { b: true }) + P("______________________________________________________________________________") +
+      P("Қолдау тобының құрамы", { b: true }) + TABLE(["Маман", "Міндеті", "Байланыс жиілігі", "Қолы"], [["Әлеуметтік педагог (кейс-менеджер)"], ["Тәрбие ісі жөніндегі орынбасар"], ["Педагог-психолог"], ["Сынып жетекшісі"], ["Мектеп медбикесі"], ["Ата-ана"]]) + FOOT },
+  { id:"plan", icon:"ClipboardList", title:"Дербес жұмыс жоспарының үлгісі", desc:"Бағыт, жауапты, мерзімділік, сапа индикаторы.", file:"QOLDAU_Derbes_zhospar_ulgisi.docx",
+    body:() => HEADER("ДЕРБЕС ЖҰМЫС ЖОСПАРЫ", "Оқушыға арналған дербес сүйемелдеу жоспары") + ["Оқушының коды, сыныбы", "Жоспар кезеңі (басталуы – аяқталуы)", "Кейс-менеджер"].map(FIELD).join("") +
+      TABLE(["Бағыт", "Қызмет / көмек түрі", "Жауапты", "Көлемі / мерзімділігі", "Кезеңі", "Сапа индикаторы", "Орындалуы"], [["Әлеуметтік қарым-қатынас. Отбасы"], [""], [""], ["Денсаулық"], [""], ["Білім және даму"], [""], ["Кәсіби бағдар"], [""], ["Табыс. Жұмыспен қамтылу. Баспана"]]) +
+      P("Таныстырылды (аты-жөні, лауазымы, қолы):", { b: true }) + P("__________________________________   __________________________________") + P("__________________________________   __________________________________") + FOOT },
+  { id:"assess", icon:"ListChecks", title:"Әлеуметтік жағдайды бағалау парағы", desc:"Норма мен дағдарыс аралығындағы 4 деңгейлі шкала.", file:"QOLDAU_Bagalau_paragy.docx",
+    body:() => HEADER("БАЛАҒА АРНАЛҒАН ҚАЖЕТТІЛІКТІ БАҒАЛАУ ПАРАҒЫ", "Әр көрсеткіш бойынша тиісті бағанға белгі қойыңыз") + ["Оқушының коды, жасы", "Бағалау күні", "Бағалаушы"].map(FIELD).join("") +
+      TABLE(["Көрсеткіш", "Норма", "Аздаған қиындық", "Салмақты қиындық", "Дағдарыс", "Ескерту"], ["Физикалық денсаулығы", "Психологиялық жағдайы", "Тұрмыс жағдайы", "Отбасындағы психологиялық климат", "Сабаққа қатысуы", "Сүйікті пәні / педагогы", "Сабаққа зейінінің шоғырлануы", "Тәртібі", "Сыныптағы қарым-қатынасы", "Бос уақытын ұйымдастыруы", "Ата-ананың мектеппен байланысы", "Ата-ананың балаға бақылауы"].map(x => [x])) +
+      P("Бағалау қорытындысы:", { b: true }) + P("______________________________________________________________________________") + P("______________________________________________________________________________") + FOOT },
+  { id:"parent", icon:"HeartHandshake", title:"Ата-анамен жұмыс жүргізу үлгісі", desc:"Кездесу хаттамасы және келісілген қадамдар.", file:"QOLDAU_Ata-anamen_zhumys.docx",
+    body:() => HEADER("АТА-АНАМЕН КЕЗДЕСУ ХАТТАМАСЫ", "Ата-анамен жұмыс жүргізу үлгісі") + ["Кездесу күні", "Кездесу формасы (жеке әңгіме / үйге бару / онлайн)", "Қатысқандар (лауазымы)", "Кездесудің мақсаты"].map(FIELD).join("") +
+      P("Талқыланған мәселелер:", { b: true }) + P("1. ___________________________________________________________________________") + P("2. ___________________________________________________________________________") +
+      P("Ата-ананың пікірі мен ұсыныстары:", { b: true }) + P("______________________________________________________________________________") +
+      P("Келісілген қадамдар", { b: true }) + TABLE(["Қадам", "Жауапты", "Мерзімі", "Орындалуы"], [[""], [""], [""], [""]]) + FIELD("Келесі кездесу күні") +
+      P("Ата-ананың қолы: ______________        Маманның қолы: ______________") + FOOT },
+  { id:"monitor", icon:"Table", title:"Мониторинг кестесі", desc:"Ай сайынғы бақылау: көрсеткіш, әдіс, нәтиже, түзету.", file:"QOLDAU_Monitoring_kestesi.docx",
+    body:() => HEADER("МОНИТОРИНГ КЕСТЕСІ", "Ай сайынғы бақылау нәтижелері") + ["Оқушының коды", "Мониторинг кезеңі"].map(FIELD).join("") +
+      TABLE(["Көрсеткіш", "Бақылау әдісі", "Жауапты", "1-ай", "2-ай", "3-ай", "Түзету шарасы"], ["Сабаққа қатысуы", "Эмоциялық жағдайы", "Сыныптағы қарым-қатынасы", "Денсаулық жағдайы", "Оқу үлгерімі", "Үйірмеге қатысуы", "Кәсіби бағдар", "Отбасымен байланыс"].map(x => [x])) +
+      P("Қорытынды және ұсыныстар:", { b: true }) + P("______________________________________________________________________________") + FOOT },
+  { id:"check", icon:"CheckSquare", title:"Кейс жұмысының чек-листі", desc:"14 қадамнан тұратын тексеру парағы.", file:"QOLDAU_Chek-list.docx",
+    body:(done = {}) => HEADER("КЕЙС ЖҰМЫСЫНЫҢ ЧЕК-ЛИСТІ", "Кейс-менеджерге арналған тексеру парағы") + CHECKLIST.map((c, i) => P((done[i] ? "☑ " : "☐ ") + (i + 1) + ". " + c)).join("") + FOOT }
+];
+
+/* =====================================================================
+   4. КОМПОНЕНТТЕР
+   ===================================================================== */
+function useThemeState() {
+  const [theme, setTheme] = useState(() => store.get("qoldau-theme", null));
+  useEffect(() => { const r = document.documentElement; if (theme) r.setAttribute("data-theme", theme); else r.removeAttribute("data-theme"); }, [theme]);
+  const isDark = () => theme ? theme === "dark" : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const toggle = () => { const next = isDark() ? "light" : "dark"; setTheme(next); store.set("qoldau-theme", next); };
+  return { theme, toggle, isDark: isDark() };
+}
+
+const NAV = [
+  ["problem", "Мәселе"], ["timeline", "Хронология"], ["team", "Команда"], ["algorithm", "Алгоритм"], ["plan", "Жоспар"], ["gallery", "Галерея"], ["video", "Бейнебаян"], ["results", "Нәтиже"], ["toolbox", "Сандықша"], ["reflection", "Рефлексия"]
+];
+const SECTION_IDS = ["top", "passport", ...NAV.map(n => n[0]), "criteria", "final"];
+
+function Nav({ onPresent, presenting, onFullscreen, isFs, onQR, onPDF, themeCtl, pdfBusy }) {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState("top");
+  useEffect(() => {
+    const onS = () => { setScrolled(window.scrollY > 40); let cur = "top"; for (const [id] of NAV) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < 140) cur = id; } setActive(cur); };
+    onS(); window.addEventListener("scroll", onS, { passive: true }); return () => window.removeEventListener("scroll", onS);
+  }, []);
+  const solid = scrolled || open;
+  return (
+    <header className="fixed left-0 right-0 z-50" style={{ top: "env(safe-area-inset-top,0px)" }}>
+      <div className="transition-all duration-500" style={{ background: solid ? "color-mix(in srgb, var(--bg) 78%, transparent)" : "transparent", backdropFilter: solid ? "blur(18px) saturate(1.3)" : "none", WebkitBackdropFilter: solid ? "blur(18px) saturate(1.3)" : "none", borderBottom: solid ? "1px solid var(--line)" : "1px solid transparent" }}>
+        <div className="wrap flex items-center justify-between gap-3 h-16">
+          <a href="#top" className="flex items-center gap-2.5 shrink-0" aria-label="QOLDAU басты бет">
+            <Logo light={!solid} />
+          </a>
+          <nav className="hidden xl:flex items-center gap-1" aria-label="Негізгі мәзір">
+            {NAV.map(([id, label]) => (
+              <a key={id} href={"#" + id} className="px-3 py-2 rounded-full text-[13.5px] font-medium transition-colors"
+                 style={{ color: !solid ? "rgba(247,241,227,.82)" : active === id ? "var(--ink)" : "var(--ink2)", background: solid && active === id ? "var(--green-soft)" : "transparent" }}>{label}</a>
+            ))}
+          </nav>
+          <div className="flex items-center gap-1.5">
+            {[
+              { i: "QrCode", t: "QR-код", f: onQR, hideSm: true },
+              { i: pdfBusy ? "Loader2" : "FileDown", t: "Кейс қорытындысын PDF ретінде сақтау", f: onPDF, hideSm: true },
+              { i: "Presentation", t: presenting ? "Презентация режимінен шығу" : "Презентация режимі", f: onPresent, hideSm: true },
+              { i: isFs ? "Minimize" : "Maximize", t: isFs ? "Толық экраннан шығу" : "Толық экран", f: onFullscreen, hideSm: true },
+              { i: themeCtl.isDark ? "Sun" : "Moon", t: themeCtl.isDark ? "Жарық режим" : "Қараңғы режим", f: themeCtl.toggle }
+            ].map((b, k) => (
+              <button key={k} onClick={b.f} title={b.t} aria-label={b.t} className={"icon-btn " + (b.hideSm ? "hidden md:inline-grid" : "")}
+                style={!solid ? { color: "#F7F1E3", borderColor: "rgba(247,241,227,.2)", background: "rgba(255,255,255,.06)" } : {}}>
+                <Icon name={b.i} size={18} className={b.i === "Loader2" ? "animate-spin" : ""} />
+              </button>
+            ))}
+            <button className="icon-btn xl:hidden" aria-label={open ? "Мәзірді жабу" : "Мәзірді ашу"} aria-expanded={open} onClick={() => setOpen(!open)}
+              style={!solid ? { color: "#F7F1E3", borderColor: "rgba(247,241,227,.2)", background: "rgba(255,255,255,.06)" } : {}}>
+              <Icon name={open ? "X" : "Menu"} size={19} />
+            </button>
+          </div>
+        </div>
+      </div>
+      <AnimatePresence>
+        {open && (
+          <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: .3, ease }} className="xl:hidden">
+            <div className="wrap pb-5 pt-3" style={{ background: "color-mix(in srgb, var(--bg) 92%, transparent)", backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)", borderBottom: "1px solid var(--line)", maxHeight: "calc(100vh - 64px)", overflowY: "auto" }}>
+              <div className="grid grid-cols-2 gap-2">
+                {NAV.map(([id, label], i) => (
+                  <a key={id} href={"#" + id} onClick={() => setOpen(false)} className="card px-4 py-3 text-[15px] font-medium flex items-center justify-between">
+                    <span>{label}</span><span className="mono" style={{ color: "var(--ink3)" }}>{String(i + 1).padStart(2, "0")}</span>
+                  </a>
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-2 mt-3 md:hidden">
+                <button className="btn btn-ghost btn-sm justify-center" onClick={() => { setOpen(false); onQR(); }}><Icon name="QrCode" size={16} />QR-код</button>
+                <button className="btn btn-ghost btn-sm justify-center" onClick={() => { setOpen(false); onPDF(); }}><Icon name="FileDown" size={16} />PDF</button>
+                <button className="btn btn-ghost btn-sm justify-center" onClick={() => { setOpen(false); onPresent(); }}><Icon name="Presentation" size={16} />Презентация</button>
+                <button className="btn btn-ghost btn-sm justify-center" onClick={() => { setOpen(false); onFullscreen(); }}><Icon name="Maximize" size={16} />Толық экран</button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
+
+function Logo({ light, big }) {
+  const c = light ? "#F7F1E3" : "var(--ink)";
+  return (
+    <span className="flex items-center gap-2.5">
+      {CONFIG.school.logo ? <img src={CONFIG.school.logo} alt="Мектеп логотипі" style={{ width: 34, height: 34, borderRadius: 10, objectFit: "cover" }} /> :
+        <svg width={big ? 44 : 34} height={big ? 44 : 34} viewBox="0 0 40 40" aria-hidden="true">
+          <defs><linearGradient id="lg-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#E9CD8E" /><stop offset="1" stopColor="#A87C2E" /></linearGradient></defs>
+          <circle cx="20" cy="20" r="17" fill="none" stroke="url(#lg-g)" strokeWidth="2.2" />
+          <circle cx="20" cy="15.5" r="4.2" fill="url(#lg-g)" />
+          <path d="M11 29c2.2-4.6 5.4-6.8 9-6.8s6.8 2.2 9 6.8" fill="none" stroke="url(#lg-g)" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M29.5 29.5 34 34" stroke="url(#lg-g)" strokeWidth="2.4" strokeLinecap="round" />
+        </svg>}
+      <span className="flex flex-col leading-none">
+        <span style={{ color: c, fontWeight: 800, letterSpacing: ".18em", fontSize: big ? 22 : 16 }}>{CONFIG.brand}</span>
+        <span style={{ color: light ? "rgba(247,241,227,.6)" : "var(--ink3)", fontSize: 10.5, letterSpacing: ".08em", marginTop: 4 }}>{CONFIG.subtitle}</span>
+      </span>
+    </span>
+  );
+}
+
+function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  const x = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: .3 });
+  return <motion.div aria-hidden="true" style={{ scaleX: x, transformOrigin: "0 50%", position: "fixed", top: "env(safe-area-inset-top,0px)", left: 0, right: 0, height: 3, zIndex: 70, background: "linear-gradient(90deg,#1E5C46,#D6B26A)" }} />;
+}
+
+/* ---------- HERO: кинематографиялық мектеп дәлізі ---------- */
+function Corridor() {
+  const { scrollY } = useScroll();
+  const yFar = useTransform(scrollY, [0, 800], [0, 60]);
+  const yMid = useTransform(scrollY, [0, 800], [0, 140]);
+  const scale = useTransform(scrollY, [0, 800], [1, 1.12]);
+  const walker = useTransform(scrollY, [0, 800], [0, -70]);
+  const doors = [0, 1, 2, 3, 4];
+  const VX = 800, VY = 420;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  // перспективалық есіктер мен терезелер
+  const sidePanels = (side) => doors.map(i => {
+    const t1 = 0.06 + i * 0.17, t2 = t1 + 0.09;
+    const xEdge = side === "L" ? 0 : 1600;
+    const x1 = lerp(xEdge, VX - (side === "L" ? 150 : -150), t1), x2 = lerp(xEdge, VX - (side === "L" ? 150 : -150), t2);
+    const topY1 = lerp(-40, VY - 120, t1), topY2 = lerp(-40, VY - 120, t2);
+    const botY1 = lerp(940, VY + 120, t1), botY2 = lerp(940, VY + 120, t2);
+    const h1 = botY1 - topY1, h2 = botY2 - topY2;
+    const isWindow = i % 2 === (side === "L" ? 0 : 1);
+    const a = isWindow ? 0.3 : 0.25, b = isWindow ? 0.72 : 0.97;
+    const pts = `${x1},${topY1 + h1 * a} ${x2},${topY2 + h2 * a} ${x2},${topY2 + h2 * b} ${x1},${topY1 + h1 * b}`;
+    return <polygon key={side + i} points={pts} fill={isWindow ? "url(#win)" : "rgba(10,30,22,.55)"} stroke={isWindow ? "rgba(233,205,142,.25)" : "rgba(233,205,142,.12)"} strokeWidth="1.2" />;
+  });
+  return (
+    <motion.svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 w-full h-full" style={{ scale }} aria-hidden="true">
+      <defs>
+        <radialGradient id="glow" cx="50%" cy="46%" r="40%"><stop offset="0" stopColor="#FFF4D6" stopOpacity="1" /><stop offset=".18" stopColor="#E9CD8E" stopOpacity=".85" /><stop offset=".5" stopColor="#A87C2E" stopOpacity=".25" /><stop offset="1" stopColor="#0B2219" stopOpacity="0" /></radialGradient>
+        <linearGradient id="wallL" x1="0" x2="1"><stop offset="0" stopColor="#061510" /><stop offset="1" stopColor="#163D2F" /></linearGradient>
+        <linearGradient id="wallR" x1="1" x2="0"><stop offset="0" stopColor="#061510" /><stop offset="1" stopColor="#163D2F" /></linearGradient>
+        <linearGradient id="floor" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#04100B" /><stop offset="1" stopColor="#3A5A3F" /></linearGradient>
+        <linearGradient id="ceil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#030C08" /><stop offset="1" stopColor="#1B4034" /></linearGradient>
+        <linearGradient id="win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E9CD8E" stopOpacity=".55" /><stop offset="1" stopColor="#A87C2E" stopOpacity=".12" /></linearGradient>
+        <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFF1CC" stopOpacity=".35" /><stop offset="1" stopColor="#FFF1CC" stopOpacity="0" /></linearGradient>
+      </defs>
+      <rect width="1600" height="900" fill="#0B2219" />
+      <motion.g style={{ y: yFar }}>
+        <polygon points={`0,-40 ${VX - 150},${VY - 120} ${VX - 150},${VY + 120} 0,940`} fill="url(#wallL)" />
+        <polygon points={`1600,-40 ${VX + 150},${VY - 120} ${VX + 150},${VY + 120} 1600,940`} fill="url(#wallR)" />
+        <polygon points={`0,-40 1600,-40 ${VX + 150},${VY - 120} ${VX - 150},${VY - 120}`} fill="url(#ceil)" />
+        <polygon points={`0,940 1600,940 ${VX + 150},${VY + 120} ${VX - 150},${VY + 120}`} fill="url(#floor)" />
+        {[0.15, 0.35, 0.55, 0.75].map((t, i) => { const y = lerp(-40, VY - 120, t); const x1 = lerp(0, VX - 150, t), x2 = lerp(1600, VX + 150, t); return <rect key={i} x={(x1 + x2) / 2 - (x2 - x1) * 0.09} y={y} width={(x2 - x1) * 0.18} height={Math.max(3, 14 * (1 - t))} rx="3" fill="#FFF4D6" opacity={0.25 + t * 0.35} />; })}
+        {sidePanels("L")}{sidePanels("R")}
+        {[0.2, 0.4, 0.6, 0.8].map((t, i) => { const y = lerp(940, VY + 120, t); const x1 = lerp(0, VX - 150, t), x2 = lerp(1600, VX + 150, t); return <line key={i} x1={x1} y1={y} x2={x2} y2={y} stroke="rgba(233,205,142,.08)" strokeWidth="1.5" />; })}
+        <rect x={VX - 150} y={VY - 120} width="300" height="240" fill="#FFF4D6" opacity=".9" />
+        <circle cx={VX} cy={VY} r="620" fill="url(#glow)" />
+        <polygon points={`${VX - 150},${VY + 120} ${VX + 150},${VY + 120} ${VX + 420},940 ${VX - 420},940`} fill="url(#ray)" opacity=".55" />
+      </motion.g>
+      <motion.g style={{ y: yMid }}>
+        <motion.g style={{ y: walker }}>
+          {/* студенттің силуэті — арқасынан, жүзі көрінбейді */}
+          <g transform={`translate(${VX} 690)`} fill="#06140F">
+            <ellipse cx="0" cy="168" rx="70" ry="10" fill="#000" opacity=".35" />
+            <circle cx="0" cy="-92" r="26" />
+            <path d="M-20 -70 C-44 -66 -54 -40 -56 -8 L-60 64 C-60 72 -52 76 -46 70 L-36 6 L-34 160 L-12 162 L-4 50 L4 50 L12 162 L34 160 L36 6 L46 70 C52 76 60 72 60 64 L56 -8 C54 -40 44 -66 20 -70 Z" />
+            <rect x="-30" y="-56" width="60" height="78" rx="16" fill="#0D2A1F" stroke="rgba(233,205,142,.35)" strokeWidth="1.5" />
+            <path d="M-26 -60 C-14 -72 14 -72 26 -60" stroke="rgba(233,205,142,.5)" strokeWidth="2" fill="none" />
+          </g>
+        </motion.g>
+      </motion.g>
+      <defs><radialGradient id="vignette" cx="50%" cy="50%" r="75%"><stop offset=".55" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".7" /></radialGradient></defs>
+      <rect width="1600" height="900" fill="url(#vignette)" />
+    </motion.svg>
+  );
+}
+
+function Hero({ onVideo }) {
+  return (
+    <section id="top" className="relative overflow-hidden" style={{ minHeight: "min(100svh, 980px)", background: "#0B2219", color: "#F7F1E3" }}>
+      <Corridor />
+      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(6,20,15,.55) 0%, rgba(6,20,15,.15) 35%, rgba(6,20,15,.25) 60%, rgba(6,20,15,.92) 100%)" }} />
+      <div className="grain" />
+      <div className="wrap relative flex flex-col justify-end" style={{ minHeight: "min(100svh, 980px)", paddingTop: 120, paddingBottom: "clamp(48px,8vw,96px)" }}>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease, delay: .2 }} className="flex flex-wrap items-center gap-3 mb-6">
+          <span className="chip" style={{ background: "rgba(214,178,106,.16)", color: "#E9CD8E", border: "1px solid rgba(214,178,106,.3)" }}><Icon name="Sparkles" size={14} />Әлеуметтік-педагогикалық кейс</span>
+          <span className="mono" style={{ color: "rgba(247,241,227,.6)" }}>Шынайы оқиғаға негізделген</span>
+        </motion.div>
+        <motion.h1 initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.2, ease, delay: .35 }}
+          style={{ fontWeight: 800, fontSize: "clamp(44px, 8.6vw, 124px)", lineHeight: .95, letterSpacing: "-.035em", maxWidth: "14ch" }}>
+          Сенімнен <span className="serif" style={{ fontStyle: "italic", fontWeight: 600, color: "#E9CD8E", letterSpacing: "-.01em" }}>басталған</span> жетістік
+        </motion.h1>
+        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease, delay: .6 }}
+          className="serif mt-6" style={{ fontSize: "clamp(22px, 2.6vw, 34px)", fontStyle: "italic", color: "rgba(247,241,227,.88)" }}>
+          {CONFIG.slogan}
+        </motion.p>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease, delay: .8 }} className="flex flex-wrap gap-3 mt-10">
+          <a href="#passport" className="btn" style={{ background: "#E9CD8E", color: "#0B2219" }}><Icon name="BookOpen" size={18} />Кейс тарихымен танысу</a>
+          <button onClick={onVideo} className="btn" style={{ color: "#F7F1E3", border: "1px solid rgba(247,241,227,.3)", background: "rgba(255,255,255,.06)", backdropFilter: "blur(10px)" }}><Icon name="Play" size={18} />Бейнебаянды көру</button>
+        </motion.div>
+        <motion.a href="#passport" aria-label="Төмен айналдыру" initial={{ opacity: 0 }} animate={{ opacity: 1, y: [0, 8, 0] }} transition={{ opacity: { delay: 1.4 }, y: { repeat: Infinity, duration: 2.4 } }}
+          className="hidden md:flex absolute right-8 bottom-10 items-center gap-2 mono" style={{ color: "rgba(247,241,227,.6)" }}>
+          Айналдырыңыз <Icon name="ArrowDown" size={14} />
+        </motion.a>
+      </div>
+    </section>
+  );
+}
+
+function SectionHead({ eyebrow, title, lead, num, center }) {
+  return (
+    <div className={"mb-12 md:mb-16 " + (center ? "text-center flex flex-col items-center" : "")}>
+      <Reveal className="flex items-center gap-3 mb-4">
+        {num && <span className="mono nums" style={{ color: "var(--ink3)" }}>{num}</span>}
+        {num && <span style={{ width: 28, height: 1, background: "var(--gold)" }} />}
+        <span className="eyebrow">{eyebrow}</span>
+      </Reveal>
+      <Reveal delay={.05}><h2 className="h2" style={{ maxWidth: "20ch" }} dangerouslySetInnerHTML={{ __html: title }} /></Reveal>
+      {lead && <Reveal delay={.1}><p className="lead mt-5">{lead}</p></Reveal>}
+    </div>
+  );
+}
+
+function StatusChip({ s }) { const st = STATUS[s]; return <span className={"chip " + st.cls}><Icon name={st.icon} size={13} />{st.label}</span>; }
+
+/* ---------- Кейс паспорты ---------- */
+function Passport() {
+  return (
+    <section id="passport" className="section" style={{ paddingBottom: 40 }}>
+      <div className="wrap">
+        <div className="grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-16 items-start">
+          <div>
+            <SectionHead eyebrow="Кейс паспорты" title="Бір оқушының <em>оқиғасы</em>, алты тараптың ортақ ісі" lead="Мектептің 11-сынып оқушысы денсаулық ерекшелігіне байланысты психологиялық қолдау тобына алынды. Әлеуметтік педагог кейс-менеджер ретінде мамандар мен отбасының жұмысын біріктірді. Бүгінде оқушы мектепті бітіріп, студент атанды." />
+            <Reveal className="card p-5 flex gap-4 items-start" delay={.1}>
+              <span className="icon-btn shrink-0" style={{ color: "var(--gold)" }}><Icon name="Lock" size={18} /></span>
+              <p className="text-[14.5px] muted"><b style={{ color: "var(--ink)" }}>Құпиялылық.</b> Оқушы анонимді түрде көрсетіледі. Аты-жөні, ЖСН, мекенжайы, байланыс деректері және медициналық мәліметтері сайтқа енгізілмеген. Мазмұн кейс құжаттарындағы расталған фактілерге ғана сүйенеді.</p>
+            </Reveal>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {PASSPORT.map((p, i) => (
+              <Reveal key={i} delay={i * .05} className={"card p-5 lift " + (i === 5 ? "col-span-2" : "")}
+              >
+                <div className="mono" style={{ color: "var(--ink3)" }}>{p.k}</div>
+                <div className="mt-2 font-semibold" style={{ fontSize: i === 5 ? 22 : 17, lineHeight: 1.3, color: i === 5 ? "var(--green)" : "var(--ink)" }}>{p.v}</div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 2. Мәселені анықтау ---------- */
+function Problem() {
+  return (
+    <section id="problem" className="section">
+      <div className="wrap">
+        <SectionHead num="01" eyebrow="Әлеуметтік мәселені анықтау" title="Аяушылық емес, <em>құрмет</em> пен мүмкіндік" lead="Оқушының бастапқы жағдайы оның қажеттіліктері мен ресурстары тұрғысынан сипатталды. Дереккөз: дабыл парағы, кейс картасы, бағалау парақтары және мамандар отырысының хаттамасы." />
+        <div className="grid md:grid-cols-6 gap-4">
+          {PROBLEM.map((p, i) => {
+            const span = p.size === "lg" ? "md:col-span-3 md:row-span-2" : p.size === "wide" ? "md:col-span-6" : "md:col-span-3";
+            const feature = p.size === "lg";
+            return (
+              <Reveal key={i} delay={i * .06} className={span}>
+                <div className="card lift h-full p-6 md:p-8 relative overflow-hidden flex flex-col"
+                  style={feature ? { background: "linear-gradient(160deg, #0F3D2E 0%, #0B2A20 100%)", color: "#F2ECDD", borderColor: "rgba(214,178,106,.25)" } : {}}>
+                  {feature && <div aria-hidden="true" className="absolute -right-24 -top-24 w-72 h-72 rounded-full" style={{ background: "radial-gradient(circle, rgba(214,178,106,.35), transparent 70%)" }} />}
+                  <span className="grid place-items-center w-12 h-12 rounded-2xl mb-6" style={{ background: feature ? "rgba(214,178,106,.16)" : "var(--gold-soft)", color: feature ? "#E9CD8E" : "var(--gold)" }}><Icon name={p.icon} size={22} /></span>
+                  <h3 className="font-bold" style={{ fontSize: feature ? 28 : 20, lineHeight: 1.2 }}>{p.title}</h3>
+                  <p className="mt-3" style={{ color: feature ? "rgba(242,236,221,.82)" : "var(--ink2)", fontSize: feature ? 17 : 15.5, maxWidth: "60ch" }}>{p.text}</p>
+                  {p.note && <p className="mt-auto pt-6 text-[13.5px] flex gap-2" style={{ color: "rgba(233,205,142,.85)" }}><Icon name="Lock" size={15} className="shrink-0 mt-0.5" />{p.note}</p>}
+                </div>
+              </Reveal>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 3. Хронология ---------- */
+function Timeline() {
+  const [active, setActive] = useState(0);
+  const t = TIMELINE[active];
+  return (
+    <section id="timeline" className="section" style={{ background: "var(--bg2)" }}>
+      <div className="wrap">
+        <SectionHead num="02" eyebrow="Интерактивті кейс хронологиясы" title="Жеті қадам: <em>анықтаудан</em> студенттікке дейін" lead="Әр кезеңді басып, толық ақпаратты ашыңыз. Әр кезеңнің жанында оның дереккөзі және растау мәртебесі көрсетілген." />
+        <div className="relative mb-8">
+          <div className="scroll-x thin-scroll pb-3 -mx-1 px-1">
+            <div className="flex gap-2 min-w-max lg:min-w-0 lg:grid lg:grid-cols-7 relative">
+              <div aria-hidden="true" className="hidden lg:block absolute left-0 right-0 top-[27px] h-[2px]" style={{ background: "var(--line)" }} />
+              <motion.div aria-hidden="true" className="hidden lg:block absolute left-0 top-[27px] h-[2px]" animate={{ width: `${(active / 6) * 100}%` }} transition={{ duration: .6, ease }} style={{ background: "linear-gradient(90deg,var(--green2),var(--gold))" }} />
+              {TIMELINE.map((s, i) => (
+                <button key={i} onClick={() => setActive(i)} aria-pressed={active === i} className="relative flex lg:flex-col items-center lg:items-start gap-3 text-left rounded-2xl p-2 pr-4 lg:pr-2 transition-colors"
+                  style={{ background: active === i ? "var(--surface)" : "transparent" }}>
+                  <span className="relative z-10 grid place-items-center w-[40px] h-[40px] rounded-full shrink-0 transition-all"
+                    style={{ background: i <= active ? "var(--btn)" : "var(--surface-solid)", color: i <= active ? "var(--btn-ink)" : "var(--ink2)", border: "1px solid var(--line)", boxShadow: active === i ? "0 0 0 6px var(--gold-soft)" : "none" }}>
+                    <Icon name={s.icon} size={17} />
+                  </span>
+                  <span>
+                    <span className="mono nums block" style={{ color: "var(--ink3)" }}>Кезең {s.n}</span>
+                    <span className="block text-[14px] font-semibold leading-tight mt-1 max-w-[16ch]" style={{ color: active === i ? "var(--ink)" : "var(--ink2)" }}>{s.title}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <AnimatePresence mode="wait">
+          <motion.div key={active} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: .45, ease }}
+            className="card p-6 md:p-10 grid md:grid-cols-[1fr_1.4fr] gap-8" style={{ background: "var(--surface-solid)" }}>
+            <div>
+              <div className="flex items-center gap-3"><span className="serif" style={{ fontSize: 88, lineHeight: .8, color: "var(--gold)", fontStyle: "italic" }}>{t.n}</span><StatusChip s={t.status} /></div>
+              <h3 className="mt-5 font-bold" style={{ fontSize: "clamp(24px,3vw,34px)", lineHeight: 1.15 }}>{t.title}</h3>
+              <dl className="mt-6 grid gap-4 text-[14.5px]">
+                <div><dt className="mono" style={{ color: "var(--ink3)" }}>Дереккөз</dt><dd className="mt-1 flex gap-2 items-start"><Icon name="FileText" size={16} className="mt-1 shrink-0" />{t.doc}</dd></div>
+                <div><dt className="mono" style={{ color: "var(--ink3)" }}>Жауаптылар</dt><dd className="mt-1 muted">{t.who}</dd></div>
+              </dl>
+            </div>
+            <div>
+              <ul className="grid gap-3">
+                {t.points.map((p, i) => (
+                  <motion.li key={i} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .1 + i * .08, duration: .4 }} className="flex gap-3 p-4 rounded-2xl" style={{ background: "var(--green-soft)" }}>
+                    <Icon name="ChevronRight" size={18} className="shrink-0 mt-0.5" style={{ color: "var(--gold)" }} /><span>{p}</span>
+                  </motion.li>
+                ))}
+              </ul>
+              <div className="flex gap-2 mt-6">
+                <button className="btn btn-ghost btn-sm" disabled={active === 0} style={{ opacity: active === 0 ? .4 : 1 }} onClick={() => setActive(a => Math.max(0, a - 1))}><Icon name="ChevronLeft" size={16} />Алдыңғы</button>
+                <button className="btn btn-primary btn-sm" disabled={active === 6} style={{ opacity: active === 6 ? .4 : 1 }} onClick={() => setActive(a => Math.min(6, a + 1))}>Келесі кезең<Icon name="ChevronRight" size={16} /></button>
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 4. Қолдау командасы ---------- */
+function Modal({ open, onClose, children, label, wide }) {
+  useEffect(() => { if (!open) return; const k = e => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); const o = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { window.removeEventListener("keydown", k); document.body.style.overflow = o; }; }, [open]);
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div className="fixed inset-0 z-[80] grid place-items-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-label={label}>
+          <div className="absolute inset-0" style={{ background: "rgba(4,14,10,.6)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }} onClick={onClose} />
+          <motion.div initial={{ opacity: 0, y: 30, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: .98 }} transition={{ duration: .4, ease }}
+            className="relative w-full overflow-y-auto thin-scroll" style={{ maxWidth: wide ? 1100 : 640, maxHeight: "calc(100svh - 32px)", background: "var(--surface-solid)", border: "1px solid var(--line)", borderRadius: 28, boxShadow: "0 40px 120px -30px rgba(0,0,0,.6)" }}>
+            <button onClick={onClose} className="icon-btn absolute right-4 top-4 z-10" aria-label="Жабу"><Icon name="X" size={18} /></button>
+            {children}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function Team() {
+  const [sel, setSel] = useState(null);
+  const [hover, setHover] = useState(null);
+  const m = TEAM.find(t => t.id === sel);
+  const R = 39; // %
+  return (
+    <section id="team" className="section">
+      <div className="wrap">
+        <SectionHead num="03" eyebrow="Қолдау командасы" title="Ортада — <em>бала</em>. Айналасында — сенім шеңбері" lead="Әр маманды басып, оның міндеттерін, атқарған жұмыстарын және құжатпен расталған нәтижелерін қараңыз." />
+        <div className="grid lg:grid-cols-[1.15fr_1fr] gap-10 items-center">
+          <Reveal className="relative mx-auto w-full" >
+            <div className="relative mx-auto" style={{ width: "min(100%, 560px)", aspectRatio: "1/1" }}>
+              <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full" aria-hidden="true">
+                <circle cx="50" cy="50" r={R} fill="none" stroke="var(--line)" strokeWidth=".3" strokeDasharray="1 1.4" />
+                <circle cx="50" cy="50" r={R * .55} fill="none" stroke="var(--line)" strokeWidth=".25" />
+                {TEAM.map((t, i) => { const a = (i / TEAM.length) * Math.PI * 2 - Math.PI / 2; const x = 50 + Math.cos(a) * R, y = 50 + Math.sin(a) * R; const on = hover === t.id || sel === t.id;
+                  return <line key={t.id} x1="50" y1="50" x2={x} y2={y} stroke={on ? "var(--gold)" : "var(--line)"} strokeWidth={on ? .55 : .3} style={{ transition: "all .3s" }} />; })}
+              </svg>
+              <motion.div aria-hidden="true" className="absolute inset-0" animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 60, ease: "linear" }}>
+                <div className="absolute w-2 h-2 rounded-full" style={{ left: "50%", top: `${50 - R}%`, background: "var(--gold)", transform: "translate(-50%,-50%)", boxShadow: "0 0 12px var(--gold)" }} />
+              </motion.div>
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 grid place-items-center text-center rounded-full"
+                style={{ width: "30%", aspectRatio: "1/1", background: "radial-gradient(circle at 35% 30%, #1E5C46, #0B2A20)", boxShadow: "0 0 0 10px var(--gold-soft), 0 30px 60px -20px rgba(15,61,46,.6)" }}>
+                <div>
+                  <svg viewBox="0 0 40 40" className="mx-auto" style={{ width: "42%" }} aria-hidden="true"><circle cx="20" cy="14" r="6.5" fill="#E9CD8E" /><path d="M8 34c2.6-7 7-10 12-10s9.4 3 12 10" fill="#E9CD8E" /></svg>
+                  <div className="text-[11px] md:text-[13px] font-semibold mt-1" style={{ color: "#F2ECDD" }}>Оқушы</div>
+                  <div className="hidden sm:block text-[10px]" style={{ color: "rgba(242,236,221,.6)" }}>анонимді</div>
+                </div>
+              </div>
+              {TEAM.map((t, i) => {
+                const a = (i / TEAM.length) * Math.PI * 2 - Math.PI / 2; const x = 50 + Math.cos(a) * R, y = 50 + Math.sin(a) * R;
+                return (
+                  <motion.button key={t.id} onClick={() => setSel(t.id)} onMouseEnter={() => setHover(t.id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(t.id)} onBlur={() => setHover(null)}
+                    whileHover={{ scale: 1.08 }} whileTap={{ scale: .96 }} aria-label={t.role + " — толығырақ"}
+                    className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1.5" style={{ left: `${x}%`, top: `${y}%`, width: "26%" }}>
+                    <span className="grid place-items-center rounded-2xl glass" style={{ width: "clamp(44px,11vw,64px)", height: "clamp(44px,11vw,64px)", color: hover === t.id ? "var(--gold)" : "var(--green)", background: "var(--surface-solid)" }}><Icon name={t.icon} size={24} /></span>
+                    <span className="text-center font-semibold leading-tight" style={{ fontSize: "clamp(10.5px,1.6vw,13px)" }}>{t.id === "dep" ? "Тәрбие ісі жөніндегі орынбасар" : t.role}</span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </Reveal>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {TEAM.map((t, i) => (
+              <Reveal key={t.id} delay={i * .05}>
+                <button onClick={() => setSel(t.id)} onMouseEnter={() => setHover(t.id)} onMouseLeave={() => setHover(null)} className="card lift w-full text-left p-5 flex items-start gap-3" style={{ borderColor: hover === t.id ? "var(--gold)" : undefined }}>
+                  <span className="grid place-items-center w-10 h-10 rounded-xl shrink-0" style={{ background: "var(--green-soft)", color: "var(--green)" }}><Icon name={t.icon} size={19} /></span>
+                  <span className="min-w-0">
+                    <span className="block font-semibold leading-snug text-[15px]">{t.role}</span>
+                    <span className="block text-[13px] muted mt-0.5">{t.short}</span>
+                  </span>
+                </button>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </div>
+      <Modal open={!!m} onClose={() => setSel(null)} label={m ? m.role : ""}>
+        {m && <div>
+          <div className="p-7 md:p-9 pb-6" style={{ background: "linear-gradient(160deg,#0F3D2E,#0B2A20)", color: "#F2ECDD", borderRadius: "28px 28px 0 0" }}>
+            <span className="grid place-items-center w-14 h-14 rounded-2xl" style={{ background: "rgba(214,178,106,.16)", color: "#E9CD8E" }}><Icon name={m.icon} size={26} /></span>
+            <h3 className="mt-5 font-bold text-[26px] leading-tight pr-10">{m.role}</h3>
+            <p className="mt-1" style={{ color: "rgba(242,236,221,.7)" }}>{m.short}</p>
+          </div>
+          <div className="p-7 md:p-9 grid gap-7">
+            {[["Міндеттері", m.duties, "Target"], ["Атқарған жұмыстары", m.done, "Activity"]].map(([h, arr, ic]) => (
+              <div key={h}>
+                <div className="eyebrow flex items-center gap-2"><Icon name={ic} size={14} />{h}</div>
+                <ul className="mt-3 grid gap-2">{arr.map((x, i) => <li key={i} className="flex gap-2.5"><Icon name="Check" size={17} className="shrink-0 mt-1" style={{ color: "var(--green)" }} /><span>{x}</span></li>)}</ul>
+              </div>
+            ))}
+            <div>
+              <div className="eyebrow flex items-center gap-2"><Icon name="FileCheck" size={14} />Құжатпен расталған нәтижелер</div>
+              <ul className="mt-3 grid gap-2">{m.proof.map(([s, x], i) => <li key={i} className="flex flex-wrap items-center gap-2 p-3 rounded-xl" style={{ background: "var(--green-soft)" }}><StatusChip s={s} /><span className="text-[14.5px]">{x}</span></li>)}</ul>
+            </div>
+          </div>
+        </div>}
+      </Modal>
+    </section>
+  );
+}
+
+/* ---------- 5. ҚОЛДАУ алгоритмі ---------- */
+function Algorithm() {
+  const [act, setAct] = useState(0);
+  const [auto, setAuto] = useState(true);
+  useEffect(() => { if (!auto) return; const t = setInterval(() => setAct(a => (a + 1) % 6), 4200); return () => clearInterval(t); }, [auto]);
+  const pick = i => { setAuto(false); setAct(i); };
+  const q = QOLDAU[act];
+  return (
+    <section id="algorithm" className="section relative overflow-hidden" style={{ background: "#0A1F17", color: "#F2ECDD" }}>
+      <div aria-hidden="true" className="absolute inset-0" style={{ background: "radial-gradient(60% 50% at 80% 0%, rgba(214,178,106,.18), transparent 70%), radial-gradient(50% 40% at 0% 100%, rgba(30,92,70,.5), transparent 70%)" }} />
+      <div className="grain" />
+      <div className="wrap relative">
+        <div className="mb-12 md:mb-16">
+          <Reveal className="flex items-center gap-3 mb-4"><span className="mono nums" style={{ color: "rgba(242,236,221,.5)" }}>04</span><span style={{ width: 28, height: 1, background: "#D6B26A" }} /><span className="eyebrow" style={{ color: "#E9CD8E" }}>Инновациялық алгоритм · авторлық модель</span></Reveal>
+          <Reveal delay={.05}><h2 className="h2" style={{ maxWidth: "18ch" }}>«ҚОЛДАУ» — <span className="serif" style={{ fontStyle: "italic", color: "#E9CD8E", fontWeight: 600, fontSize: "1.12em" }}>алты әріп,</span> алты қадам</h2></Reveal>
+          <Reveal delay={.1}><p className="lead mt-5" style={{ color: "rgba(242,236,221,.72)" }}>Кейс тәжірибесінен туындаған, басқа әлеуметтік педагогтер қолдана алатын іс-қимыл алгоритмі. Әр әріп — кейс-менеджменттің бір кезеңі. Әріпті басып, түсіндірмесін ашыңыз.</p></Reveal>
+        </div>
+        <div className="grid grid-cols-3 md:grid-cols-6 gap-2.5 md:gap-4">
+          {QOLDAU.map((x, i) => {
+            const on = act === i;
+            return (
+              <motion.button key={i} onClick={() => pick(i)} aria-pressed={on} aria-label={x.l + " — " + x.w} whileHover={{ y: -6 }} whileTap={{ scale: .97 }}
+                className="relative rounded-[22px] md:rounded-[28px] text-left overflow-hidden p-3 md:p-5 flex flex-col justify-between"
+                style={{ aspectRatio: "3/4", border: on ? "1px solid rgba(233,205,142,.7)" : "1px solid rgba(242,236,221,.1)", background: on ? "linear-gradient(165deg, rgba(233,205,142,.22), rgba(233,205,142,.04))" : "rgba(255,255,255,.035)", backdropFilter: "blur(12px)", transition: "border-color .4s, background .4s" }}>
+                {on && <motion.div layoutId="qGlow" className="absolute inset-0" style={{ background: "radial-gradient(80% 60% at 50% 0%, rgba(233,205,142,.28), transparent 70%)" }} transition={{ duration: .5, ease }} />}
+                <span className="relative mono nums" style={{ color: on ? "#E9CD8E" : "rgba(242,236,221,.45)" }}>0{i + 1}</span>
+                <span className="relative serif" style={{ fontSize: "clamp(56px,9vw,120px)", lineHeight: .8, fontWeight: 600, color: on ? "#F7E3B4" : "rgba(242,236,221,.85)", textShadow: on ? "0 0 40px rgba(233,205,142,.5)" : "none" }}>{x.l}</span>
+                <span className="relative text-[11px] md:text-[13.5px] font-semibold leading-tight" style={{ color: on ? "#F2ECDD" : "rgba(242,236,221,.6)" }}>{x.w}</span>
+                {on && auto && <motion.span key={"bar" + act} className="absolute left-0 bottom-0 h-[3px]" initial={{ width: "0%" }} animate={{ width: "100%" }} transition={{ duration: 4.2, ease: "linear" }} style={{ background: "#E9CD8E" }} />}
+              </motion.button>
+            );
+          })}
+        </div>
+        <AnimatePresence mode="wait">
+          <motion.div key={act} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: .45, ease }}
+            className="mt-6 rounded-[28px] p-6 md:p-10 grid md:grid-cols-[auto_1fr_1fr] gap-6 md:gap-10 items-start" style={{ background: "rgba(255,255,255,.05)", border: "1px solid rgba(242,236,221,.12)", backdropFilter: "blur(14px)" }}>
+            <span className="grid place-items-center w-16 h-16 rounded-2xl" style={{ background: "rgba(233,205,142,.14)", color: "#E9CD8E" }}><Icon name={q.icon} size={28} /></span>
+            <div>
+              <h3 className="font-bold text-[24px] md:text-[28px] leading-tight"><span className="serif" style={{ color: "#E9CD8E", fontStyle: "italic" }}>{q.l}</span> — {q.w}</h3>
+              <p className="mt-3" style={{ color: "rgba(242,236,221,.78)" }}>{q.d}</p>
+            </div>
+            <div className="rounded-2xl p-5" style={{ background: "rgba(233,205,142,.08)", border: "1px dashed rgba(233,205,142,.3)" }}>
+              <div className="mono" style={{ color: "#E9CD8E" }}>Кейсте қалай жүзеге асты</div>
+              <p className="mt-2 text-[15px]" style={{ color: "rgba(242,236,221,.88)" }}>{q.c}</p>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+        <div className="mt-5 flex items-center gap-3 text-[13.5px]" style={{ color: "rgba(242,236,221,.6)" }}>
+          <button onClick={() => setAuto(a => !a)} className="icon-btn" style={{ color: "#F2ECDD", borderColor: "rgba(242,236,221,.2)", background: "rgba(255,255,255,.05)" }} aria-label={auto ? "Автоматты ауысуды тоқтату" : "Автоматты ауысуды қосу"}><Icon name={auto ? "Pause" : "Play"} size={16} /></button>
+          {auto ? "Қадамдар автоматты түрде ауысады" : "Қолмен шолу режимі"}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 6. Дербес жұмыс жоспары ---------- */
+function Plan() {
+  const [f, setF] = useState("all");
+  const list = PLAN.filter(p => f === "all" || p.cat === f);
+  const counts = useMemo(() => ({ ok: PLAN.filter(p => p.status === "ok").length, dec: PLAN.filter(p => p.status === "dec").length, plan: PLAN.filter(p => p.status === "plan").length }), []);
+  const catName = id => PLAN_FILTERS.find(x => x.id === id).label;
+  return (
+    <section id="plan" className="section" style={{ background: "var(--bg2)" }}>
+      <div className="wrap">
+        <SectionHead num="05" eyebrow="Дербес жұмыс жоспары" title="Әр іс-шараның <em>жауаптысы</em>, мақсаты және нәтижесі бар" lead="Жоспар Word құжатындағы дербес жоспардан, іс-шара жоспарынан және хаттама шешімдерінен жүйеленді. Орындалған, шешім ретінде бекітілген және тек жоспарланған жұмыстар бөлек белгіленген." />
+        <Reveal className="flex flex-wrap gap-2 mb-4">
+          {PLAN_FILTERS.map(x => (
+            <button key={x.id} onClick={() => setF(x.id)} aria-pressed={f === x.id} className="chip" style={{ padding: ".55rem 1rem", fontSize: 13.5, border: "1px solid var(--line)", background: f === x.id ? "var(--btn)" : "var(--surface)", color: f === x.id ? "var(--btn-ink)" : "var(--ink)", transition: "all .25s" }}>
+              <Icon name={x.icon} size={15} />{x.label}
+            </button>
+          ))}
+        </Reveal>
+        <Reveal className="flex flex-wrap items-center gap-2 mb-8 text-[13.5px] muted">
+          <span>Белгілер:</span>
+          <span className="chip st-ok"><Icon name="CheckCircle2" size={13} />Құжатпен расталған · {counts.ok}</span>
+          <span className="chip st-dec"><Icon name="FileCheck" size={13} />Хаттама шешімі · {counts.dec}</span>
+          <span className="chip st-plan"><Icon name="Clock" size={13} />Жоспарланған · {counts.plan}</span>
+        </Reveal>
+        <motion.div layout className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <AnimatePresence mode="popLayout">
+            {list.map(p => (
+              <motion.article layout key={p.title} initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .96 }} transition={{ duration: .35, ease }}
+                className="card lift p-6 flex flex-col" style={{ background: "var(--surface-solid)", borderStyle: p.status === "plan" ? "dashed" : "solid" }}>
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <span className="mono" style={{ color: "var(--ink3)" }}>{catName(p.cat)}</span>
+                  <Icon name={PLAN_FILTERS.find(x => x.id === p.cat).icon} size={18} style={{ color: "var(--gold)" }} />
+                </div>
+                <h3 className="font-bold text-[18px] leading-snug">{p.title}</h3>
+                <dl className="mt-4 grid gap-3 text-[14px] flex-1">
+                  {[["Мақсаты", p.goal], ["Жауапты маман", p.who], ["Атқарылған іс-шара", p.act]].map(([k, v]) => <div key={k}><dt className="mono" style={{ color: "var(--ink3)", fontSize: 10.5 }}>{k}</dt><dd className="mt-0.5" style={{ color: "var(--ink2)" }}>{v}</dd></div>)}
+                </dl>
+                <div className="mt-5 p-4 rounded-2xl" style={{ background: p.status === "ok" ? "var(--ok-soft)" : p.status === "dec" ? "var(--dec-soft)" : "var(--plan-soft)" }}>
+                  <StatusChip s={p.status} />
+                  <p className="mt-2 text-[14px] font-medium">{p.status === "plan" ? "Жоспарланған көрсеткіш: " : "Нәтиже: "}{p.res}</p>
+                </div>
+              </motion.article>
+            ))}
+          </AnimatePresence>
+        </motion.div>
+        <Reveal className="mt-6 card p-5 flex gap-3 items-start text-[14px] muted">
+          <Icon name="Info" size={18} className="shrink-0 mt-0.5" style={{ color: "var(--gold)" }} />
+          <span>Дербес жоспардағы «Табыс. Жұмыспен қамтылу. Баспана» бағыты бойынша іс-шара көрсетілмеген, сондықтан ол бұл жерде берілмеді.</span>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 7. Фотогалерея ---------- */
+function Placeholder({ item, big }) {
+  const hues = { "Балалық шақ": ["#E9CD8E", "#B8893A"], "Мектеп жылдары": ["#2E7D57", "#0F3D2E"], "Қолдау кезеңі": ["#1E5C46", "#0B2A20"], "Түлек": ["#D6B26A", "#1E5C46"], "Студенттік өмір": ["#0F3D2E", "#D6B26A"] };
+  const [a, b] = hues[item.year] || ["#1E5C46", "#0B2A20"];
+  return (
+    <div className="w-full h-full relative overflow-hidden grid place-items-center" style={{ background: `linear-gradient(150deg, ${a}, ${b})` }}>
+      <div className="grain" style={{ opacity: .12 }} />
+      <div className="text-center px-4" style={{ color: "rgba(255,255,255,.92)" }}>
+        <Icon name="ImagePlus" size={big ? 44 : 30} strokeWidth={1.4} className="mx-auto" />
+        <div className="mt-2 text-[13px] font-semibold">Фото орны</div>
+        {big && <div className="text-[12px] opacity-80 mt-1">CONFIG.gallery ішіндегі src өрісіне сурет жолын жазыңыз</div>}
+      </div>
+    </div>
+  );
+}
+function Gallery() {
+  const [items, setItems] = useState(CONFIG.gallery);
+  const years = ["Барлығы", ...Array.from(new Set(items.map(g => g.year)))];
+  const [yr, setYr] = useState("Барлығы");
+  const [lb, setLb] = useState(null);
+  const [zoom, setZoom] = useState(1);
+  const shown = items.filter(g => yr === "Барлығы" || g.year === yr);
+  const cur = lb != null ? shown[lb] : null;
+  const fileRef = useRef();
+  const [target, setTarget] = useState(null);
+  useEffect(() => { if (lb == null) return; const k = e => { if (e.key === "ArrowRight") setLb(i => (i + 1) % shown.length); if (e.key === "ArrowLeft") setLb(i => (i - 1 + shown.length) % shown.length); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [lb, shown.length]);
+  const onFile = e => { const f = e.target.files && e.target.files[0]; if (!f || target == null) return; const url = URL.createObjectURL(f); setItems(arr => arr.map(g => g.id === target ? { ...g, src: url, consent: "бар", local: true } : g)); e.target.value = ""; };
+  return (
+    <section id="gallery" className="section">
+      <div className="wrap">
+        <SectionHead num="06" eyebrow="Практикалық тәжірибе және фотогалерея" title="Жолдың <em>суреттері</em>" lead="Фотосуреттер тек ата-ана мен түлектің келісімі шегінде қосылады. Әзірге орындарында оңай ауыстырылатын placeholder тұр. Алдын ала көру үшін «Фото таңдау» батырмасымен құрылғыдағы суретті қойып көруге болады (сурет ешқайда жіберілмейді)." />
+        <Reveal className="flex flex-wrap gap-2 mb-8">
+          {years.map(y => <button key={y} onClick={() => setYr(y)} aria-pressed={yr === y} className="chip" style={{ padding: ".5rem 1rem", fontSize: 13.5, border: "1px solid var(--line)", background: yr === y ? "var(--btn)" : "var(--surface)", color: yr === y ? "var(--btn-ink)" : "var(--ink)" }}>{y}</button>)}
+        </Reveal>
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onFile} id="gallery-file" />
+        <div className="masonry">
+          {shown.map((g, i) => (
+            <motion.figure key={g.id} layout initial={{ opacity: .1, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: .6, ease, delay: (i % 3) * .06 }}
+              className="card overflow-hidden group relative" style={{ background: "var(--surface-solid)", padding: 0 }}>
+              <button className="block w-full relative overflow-hidden" style={{ height: g.h }} onClick={() => { setLb(i); setZoom(1); }} aria-label={"Үлкейту: " + g.title}>
+                {g.src ? <img src={g.src} alt={g.caption} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" /> : <div className="w-full h-full transition-transform duration-700 group-hover:scale-105"><Placeholder item={g} /></div>}
+                <span className="absolute right-3 top-3 icon-btn opacity-0 group-hover:opacity-100 transition-opacity" style={{ background: "rgba(0,0,0,.35)", color: "#fff", borderColor: "transparent" }}><Icon name="ZoomIn" size={17} /></span>
+              </button>
+              <figcaption className="p-4">
+                <div className="flex items-center justify-between gap-2"><span className="mono" style={{ color: "var(--gold)" }}>{g.year}</span>
+                  <span className={"chip " + (g.consent === "бар" ? "st-ok" : "st-plan")} style={{ fontSize: 11 }}><Icon name={g.consent === "бар" ? "ShieldCheck" : "ShieldAlert"} size={12} />Келісім: {g.consent}</span></div>
+                <div className="font-semibold mt-2">{g.title}</div>
+                <div className="text-[13.5px] muted">{g.caption}</div>
+                <button className="mt-3 text-[13px] font-semibold flex items-center gap-1.5" style={{ color: "var(--green)" }} onClick={() => { setTarget(g.id); fileRef.current && fileRef.current.click(); }}><Icon name="Upload" size={14} />Фото таңдау (алдын ала көру)</button>
+              </figcaption>
+            </motion.figure>
+          ))}
+        </div>
+      </div>
+      <Modal open={!!cur} onClose={() => setLb(null)} label="Фото көру" wide>
+        {cur && <div>
+          <div className="relative overflow-hidden" style={{ height: "min(68svh, 640px)", background: "#06120D", borderRadius: "28px 28px 0 0" }}>
+            <div className="w-full h-full" style={{ transform: `scale(${zoom})`, transition: "transform .4s cubic-bezier(.2,.8,.2,1)", cursor: zoom > 1 ? "zoom-out" : "zoom-in" }} onClick={() => setZoom(z => z > 1 ? 1 : 1.8)}>
+              {cur.src ? <img src={cur.src} alt={cur.caption} className="w-full h-full object-contain" /> : <Placeholder item={cur} big />}
+            </div>
+            <button className="icon-btn absolute left-4 top-1/2 -translate-y-1/2" style={{ background: "rgba(0,0,0,.4)", color: "#fff", borderColor: "transparent" }} onClick={() => { setLb(i => (i - 1 + shown.length) % shown.length); setZoom(1); }} aria-label="Алдыңғы фото"><Icon name="ChevronLeft" /></button>
+            <button className="icon-btn absolute right-4 top-1/2 -translate-y-1/2" style={{ background: "rgba(0,0,0,.4)", color: "#fff", borderColor: "transparent" }} onClick={() => { setLb(i => (i + 1) % shown.length); setZoom(1); }} aria-label="Келесі фото"><Icon name="ChevronRight" /></button>
+          </div>
+          <div className="p-6 flex flex-wrap items-center justify-between gap-4">
+            <div><div className="mono" style={{ color: "var(--gold)" }}>{cur.year} · {lb + 1}/{shown.length}</div><div className="font-semibold text-[18px] mt-1">{cur.title}</div><div className="muted text-[14px]">{cur.caption}</div></div>
+            <div className="flex gap-2">
+              <button className="icon-btn" onClick={() => setZoom(z => Math.max(1, z - .4))} aria-label="Кішірейту"><Icon name="ZoomOut" size={18} /></button>
+              <button className="icon-btn" onClick={() => setZoom(z => Math.min(3, z + .4))} aria-label="Үлкейту"><Icon name="ZoomIn" size={18} /></button>
+            </div>
+          </div>
+        </div>}
+      </Modal>
+    </section>
+  );
+}
+
+/* ---------- 8. Бейнебаян ---------- */
+function VideoSection({ videoRef }) {
+  const [src, setSrc] = useState(CONFIG.video.src);
+  const [playing, setPlaying] = useState(false);
+  const [prog, setProg] = useState(0);
+  const [dur, setDur] = useState(0);
+  const [muted, setMuted] = useState(false);
+  const v = useRef(); const fileRef = useRef(); const box = useRef();
+  const fmt = s => { if (!isFinite(s)) return "0:00"; const m = Math.floor(s / 60), x = Math.floor(s % 60); return m + ":" + String(x).padStart(2, "0"); };
+  const toggle = () => { const el = v.current; if (!el || !src) { fileRef.current && fileRef.current.click(); return; } if (el.paused) el.play().catch(() => {}); else el.pause(); };
+  useEffect(() => { videoRef.current = { play: () => { document.getElementById("video").scrollIntoView({ behavior: "smooth" }); setTimeout(() => { if (v.current && src) v.current.play().catch(() => {}); }, 700); } }; }, [src]);
+  const fs = () => { const el = box.current; if (!el) return; const req = el.requestFullscreen || el.webkitRequestFullscreen; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (req) Promise.resolve(req.call(el)).catch(() => {}); };
+  return (
+    <section id="video" className="section" style={{ background: "#06120D", color: "#F2ECDD" }}>
+      <div className="wrap">
+        <div className="mb-10 md:mb-14 flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <Reveal className="flex items-center gap-3 mb-4"><span className="mono nums" style={{ color: "rgba(242,236,221,.5)" }}>07</span><span style={{ width: 28, height: 1, background: "#D6B26A" }} /><span className="eyebrow" style={{ color: "#E9CD8E" }}>Бейнебаян</span></Reveal>
+            <Reveal delay={.05}><h2 className="h2">«{CONFIG.video.title}»</h2></Reveal>
+          </div>
+          <Reveal className="flex items-center gap-4 mono" style={{ color: "rgba(242,236,221,.6)" }}><span className="flex items-center gap-2"><Icon name="Clock" size={14} />{CONFIG.video.duration}</span><span className="flex items-center gap-2"><Icon name="Film" size={14} />MP4</span></Reveal>
+        </div>
+        <Reveal>
+          <div ref={box} className="relative overflow-hidden group" style={{ aspectRatio: "16/9", borderRadius: 28, background: "#000", boxShadow: "0 60px 120px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(233,205,142,.15)" }}>
+            {src ? (
+              <video ref={v} src={src} poster={CONFIG.video.poster || undefined} className="w-full h-full object-cover" playsInline muted={muted}
+                onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onTimeUpdate={e => setProg(e.target.currentTime)} onLoadedMetadata={e => setDur(e.target.duration)} onClick={toggle} />
+            ) : (
+              <div className="absolute inset-0">
+                <div className="absolute inset-0" style={{ background: "radial-gradient(70% 60% at 50% 45%, rgba(214,178,106,.28), transparent 65%), linear-gradient(180deg,#0B2219,#030907)" }} />
+                <div className="grain" style={{ opacity: .1 }} />
+                <div className="absolute inset-x-0 top-0 h-[9%]" style={{ background: "#000" }} /><div className="absolute inset-x-0 bottom-0 h-[9%]" style={{ background: "#000" }} />
+              </div>
+            )}
+            {!playing && (
+              <div className="absolute inset-0 grid place-items-center text-center p-6" style={{ background: src ? "rgba(0,0,0,.35)" : "transparent" }}>
+                <div>
+                  <motion.button whileHover={{ scale: 1.06 }} whileTap={{ scale: .95 }} onClick={toggle} aria-label={src ? "Ойнату" : "MP4 файлды таңдау"}
+                    className="mx-auto grid place-items-center rounded-full" style={{ width: "clamp(64px,10vw,104px)", height: "clamp(64px,10vw,104px)", background: "rgba(233,205,142,.92)", color: "#0B2219", boxShadow: "0 0 0 14px rgba(233,205,142,.14), 0 0 80px rgba(233,205,142,.45)" }}>
+                    <Icon name={src ? "Play" : "Upload"} size={34} />
+                  </motion.button>
+                  {!src && <div className="mt-6 max-w-md mx-auto">
+                    <div className="serif text-[clamp(22px,3vw,34px)]" style={{ fontStyle: "italic", color: "#F7E3B4" }}>Бейнебаян орны</div>
+                    <p className="text-[14px] mt-2" style={{ color: "rgba(242,236,221,.7)" }}>Дайын MP4 видеоны CONFIG.video.src өрісіне жазыңыз немесе алдын ала көру үшін құрылғыдан таңдаңыз.</p>
+                  </div>}
+                </div>
+              </div>
+            )}
+            {src && <div className="absolute inset-x-0 bottom-0 p-4 md:p-6 flex items-center gap-3 transition-opacity opacity-100 md:opacity-0 group-hover:opacity-100" style={{ background: "linear-gradient(0deg, rgba(0,0,0,.75), transparent)" }}>
+              <button className="icon-btn" style={{ color: "#fff", borderColor: "rgba(255,255,255,.2)", background: "rgba(255,255,255,.08)" }} onClick={toggle} aria-label={playing ? "Кідірту" : "Ойнату"}><Icon name={playing ? "Pause" : "Play"} size={17} /></button>
+              <span className="mono nums" style={{ color: "#fff" }}>{fmt(prog)} / {fmt(dur)}</span>
+              <input type="range" id="video-seek" min="0" max={dur || 0} step=".1" value={prog} onChange={e => { if (v.current) v.current.currentTime = +e.target.value; }} className="flex-1 accent-[#E9CD8E]" aria-label="Видео уақыты" />
+              <button className="icon-btn" style={{ color: "#fff", borderColor: "rgba(255,255,255,.2)", background: "rgba(255,255,255,.08)" }} onClick={() => setMuted(m => !m)} aria-label={muted ? "Дыбысты қосу" : "Дыбысты өшіру"}><Icon name={muted ? "VolumeX" : "Volume2"} size={17} /></button>
+              <button className="icon-btn" style={{ color: "#fff", borderColor: "rgba(255,255,255,.2)", background: "rgba(255,255,255,.08)" }} onClick={fs} aria-label="Толық экран"><Icon name="Maximize" size={17} /></button>
+            </div>}
+          </div>
+        </Reveal>
+        <input ref={fileRef} id="video-file" type="file" accept="video/mp4,video/*" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) { setSrc(URL.createObjectURL(f)); setTimeout(() => v.current && v.current.play().catch(() => {}), 300); } }} />
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button className="btn btn-sm" style={{ color: "#F2ECDD", border: "1px solid rgba(242,236,221,.2)" }} onClick={() => fileRef.current.click()}><Icon name="Upload" size={15} />Басқа MP4 таңдау</button>
+          <span className="text-[13px] self-center" style={{ color: "rgba(242,236,221,.55)" }}>Видеода AI арқылы жасалған көріністер болса, оларды «Көркем реконструкция» деп белгілеңіз.</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 9. Нәтиже және мониторинг ---------- */
+function CampusArt() {
+  return (
+    <svg viewBox="0 0 800 560" className="w-full h-full" role="img" aria-label="Көркем реконструкция: университет ғимаратына қарай бара жатқан студенттің арқасынан көрінісі">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F3D9A0" /><stop offset=".55" stopColor="#E7C58A" /><stop offset="1" stopColor="#C99A55" /></linearGradient>
+        <linearGradient id="bld" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1E5C46" /><stop offset="1" stopColor="#0B2A20" /></linearGradient>
+        <radialGradient id="sun" cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#FFF6DD" /><stop offset="1" stopColor="#FFF6DD" stopOpacity="0" /></radialGradient>
+      </defs>
+      <rect width="800" height="560" fill="url(#sky)" />
+      <circle cx="560" cy="170" r="160" fill="url(#sun)" />
+      <g fill="url(#bld)">
+        <rect x="120" y="170" width="560" height="260" />
+        <polygon points="100,175 400,70 700,175" />
+        {[0, 1, 2, 3, 4, 5, 6].map(i => <rect key={i} x={160 + i * 72} y="200" width="26" height="210" fill="#0F3D2E" />)}
+        {[0, 1, 2, 3, 4, 5].map(i => <path key={"a" + i} d={`M${196 + i * 72} 410 v-150 a 18 18 0 0 1 36 0 v150 z`} fill="#F7E3B4" opacity=".35" />)}
+        <rect x="100" y="420" width="600" height="20" />
+      </g>
+      <rect x="0" y="440" width="800" height="120" fill="#BF9150" />
+      <path d="M330 560 L380 440 L420 440 L470 560 Z" fill="#E8CC92" opacity=".7" />
+      {[60, 720].map((x, i) => <g key={i}><rect x={x - 4} y="330" width="8" height="120" fill="#0B2A20" /><circle cx={x} cy="320" r="46" fill="#1E5C46" /><circle cx={x + 20} cy="300" r="30" fill="#2E7D57" /></g>)}
+      {/* студент силуэті — арқасынан */}
+      <g transform="translate(400 470)" fill="#0B2219">
+        <ellipse cx="0" cy="78" rx="44" ry="7" fill="#000" opacity=".2" />
+        <circle cx="0" cy="-58" r="17" />
+        <path d="M-14 -42 C-30 -38 -36 -20 -37 0 L-38 40 L-28 40 L-24 6 L-22 78 L-7 78 L-3 26 L3 26 L7 78 L22 78 L24 6 L28 40 L38 40 L37 0 C36 -20 30 -38 14 -42 Z" />
+        <rect x="-19" y="-36" width="38" height="50" rx="10" fill="#0F3D2E" stroke="#E9CD8E" strokeOpacity=".5" />
+        <rect x="26" y="-6" width="20" height="28" rx="3" fill="#A87C2E" transform="rotate(8 26 -6)" />
+      </g>
+    </svg>
+  );
+}
+
+function Results() {
+  const stages = [
+    { t: "Бастапқы жағдай", icon: "Sprout", tone: "plain", s: "ok", items: ["Денсаулық ерекшелігіне байланысты қолдау тобына алынды", "Қарым-қатынаста қиындықтар болуы мүмкін екені ескерілді", "Ресурстары: үздік оқу, сенімді отбасы, айқын мақсат"] },
+    { t: "Бірлескен қолдау", icon: "HeartHandshake", tone: "mid", s: "ok", items: ["6 тараптың бірлескен жұмысы", "2 айлық дербес жоспар, 4 бағыт", "Психологиялық кеңес, отбасымен жұмыс, кәсіби бағдар", "Кемсітусіз сынып ахуалы"] },
+    { t: "Бүгінгі нәтиже", icon: "GraduationCap", tone: "gold", s: "author", items: ["Мектепті аяқтады", "Білімін жалғастырып, студент атанды"] }
+  ];
+  return (
+    <section id="results" className="section">
+      <div className="wrap">
+        <SectionHead num="08" eyebrow="Нәтиже және мониторинг" title="Бастапқы жағдай → бірлескен қолдау → <em>бүгінгі</em> нәтиже" lead="Нәтиже тек расталған фактілермен көрсетіледі. Пайыздар мен ойдан шығарылған статистика жоқ. Медициналық емнің нәтижесі мектептің құзыретіне жатпайды, сондықтан сайтта көрсетілмейді." />
+        <div className="grid md:grid-cols-3 gap-4 relative">
+          {stages.map((s, i) => (
+            <Reveal key={i} delay={i * .12} className="relative">
+              <div className="card lift h-full p-7 flex flex-col" style={s.tone === "gold" ? { background: "linear-gradient(160deg,#0F3D2E,#0B2A20)", color: "#F2ECDD", borderColor: "rgba(214,178,106,.3)" } : { background: "var(--surface-solid)" }}>
+                <div className="flex items-center justify-between">
+                  <span className="grid place-items-center w-12 h-12 rounded-2xl" style={{ background: s.tone === "gold" ? "rgba(233,205,142,.16)" : "var(--green-soft)", color: s.tone === "gold" ? "#E9CD8E" : "var(--green)" }}><Icon name={s.icon} size={22} /></span>
+                  <span className="serif" style={{ fontSize: 54, lineHeight: .8, fontStyle: "italic", color: s.tone === "gold" ? "#E9CD8E" : "var(--gold)" }}>{i + 1}</span>
+                </div>
+                <h3 className="font-bold text-[22px] mt-6">{s.t}</h3>
+                <ul className="mt-4 grid gap-2 text-[15px] flex-1">{s.items.map((x, k) => <li key={k} className="flex gap-2"><Icon name="Dot" size={20} className="shrink-0" style={{ color: s.tone === "gold" ? "#E9CD8E" : "var(--gold)" }} /><span style={{ color: s.tone === "gold" ? "rgba(242,236,221,.88)" : "var(--ink2)" }}>{x}</span></li>)}</ul>
+                <div className="mt-5">{s.tone === "gold" ? <span className="chip" style={{ background: "rgba(233,205,142,.16)", color: "#E9CD8E" }}><Icon name="Info" size={13} />Автордың мәліметі</span> : <StatusChip s={s.s} />}</div>
+              </div>
+              {i < 2 && <div aria-hidden="true" className="hidden md:grid absolute -right-[22px] top-1/2 -translate-y-1/2 z-10 w-[28px] h-[28px] rounded-full place-items-center" style={{ background: "var(--gold)", color: "#0B2219" }}><Icon name="ArrowRight" size={15} /></div>}
+            </Reveal>
+          ))}
+        </div>
+        <div className="grid lg:grid-cols-[1.4fr_1fr] gap-6 mt-6">
+          <Reveal className="relative overflow-hidden" >
+            <div className="relative overflow-hidden" style={{ borderRadius: 28, aspectRatio: "10/7", border: "1px solid var(--line)" }}>
+              <CampusArt />
+              <span className="chip absolute left-4 top-4" style={{ background: "rgba(11,34,25,.78)", color: "#F7E3B4", backdropFilter: "blur(8px)" }}><Icon name="Palette" size={13} />Көркем реконструкция</span>
+              <span className="absolute right-4 bottom-4 text-[11.5px] px-3 py-1.5 rounded-full" style={{ background: "rgba(11,34,25,.7)", color: "rgba(247,227,180,.9)" }}>Шартты бейне. Кейіпкердің жүзі көрсетілмейді.</span>
+            </div>
+          </Reveal>
+          <Reveal delay={.1} className="card p-7" >
+            <div className="eyebrow">Мониторинг қалай жүрді</div>
+            <ul className="mt-5 grid gap-4">
+              {[["Calendar", "Айына бір рет", "Эмоциялық жағдай, қарым-қатынас, денсаулық бақыланды"], ["Users", "Сынып ұжымы", "Кемсітуге жол бермеу шешімі бекітілді"], ["Home", "Отбасы", "Үйге бару және ата-анаға кеңес"], ["Compass", "Кәсіби бағдар", "Сала мамандарымен кездесулер мен қосымша сабақтар"]].map(([ic, a, b]) => (
+                <li key={a} className="flex gap-3"><span className="grid place-items-center w-10 h-10 rounded-xl shrink-0" style={{ background: "var(--gold-soft)", color: "var(--gold)" }}><Icon name={ic} size={18} /></span><span><b className="block">{a}</b><span className="muted text-[14.5px]">{b}</span></span></li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 10. Әдістемелік сандықша ---------- */
+function Toolbox({ toast }) {
+  const [busy, setBusy] = useState(null);
+  const [done, setDone] = useState(() => store.get("qoldau-check", {}));
+  useEffect(() => store.set("qoldau-check", done), [done]);
+  const n = Object.values(done).filter(Boolean).length;
+  const dl = async (t) => { setBusy(t.id); try { const blob = await buildDocx(t.body(done)); await saveFile(t.file, blob, toast); } catch (e) { toast("Файлды жасау мүмкін болмады"); } setBusy(null); };
+  return (
+    <section id="toolbox" className="section" style={{ background: "var(--bg2)" }}>
+      <div className="wrap">
+        <SectionHead num="09" eyebrow="Цифрлық әдістемелік сандықша" title="Әріптестерге арналған <em>дайын</em> құралдар" lead="Құралдар тегін және тіркелусіз. Бос үлгілер Word (.docx) форматында жүктеледі. Үлгілерде жеке деректерге арналған өрістер жоқ: оқушы код арқылы белгіленеді." />
+        <Reveal className="card p-6 md:p-8 mb-6 grid md:grid-cols-[auto_1fr] gap-5 items-start" >
+          <span className="grid place-items-center w-12 h-12 rounded-2xl" style={{ background: "var(--gold-soft)", color: "var(--gold)" }}><Icon name="Lightbulb" size={22} /></span>
+          <div>
+            <h3 className="font-bold text-[19px]">Әдістемелік әзірлеменің өзектілігі</h3>
+            <p className="muted mt-2" style={{ maxWidth: "80ch" }}>Оқушының әлеуметтік ортасы, отбасылық жағдайы, қарым-қатынасы мен психологиялық жай-күйі көп фактордың әсерімен қалыптасады. Сондықтан әлеуметтік педагогтің жұмысы көмек көрсетумен шектелмей, мәселені ерте анықтауға және алдын алуға бағытталуы керек. Бұл сандықша кейс жұмысын жүйелеп, мамандар арасындағы байланысты жеңілдетеді және ақысыз, бәріне қолжетімді цифрлық құрал ретінде ұсынылады.</p>
+          </div>
+        </Reveal>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {TEMPLATES.map((t, i) => (
+            <Reveal key={t.id} delay={i * .05}>
+              <div className="card lift h-full p-6 flex flex-col" style={{ background: "var(--surface-solid)" }}>
+                <div className="flex items-start justify-between">
+                  <span className="grid place-items-center w-12 h-12 rounded-2xl" style={{ background: "var(--green-soft)", color: "var(--green)" }}><Icon name={t.icon} size={22} /></span>
+                  <span className="mono" style={{ color: "var(--ink3)" }}>.docx</span>
+                </div>
+                <h3 className="font-bold text-[18px] mt-5">{t.title}</h3>
+                <p className="muted text-[14.5px] mt-1 flex-1">{t.desc}</p>
+                <div className="flex flex-wrap gap-2 mt-5">
+                  <button className="btn btn-primary btn-sm" onClick={() => dl(t)} disabled={busy === t.id}><Icon name={busy === t.id ? "Loader2" : "Download"} size={15} className={busy === t.id ? "animate-spin" : ""} />Бос үлгіні жүктеу</button>
+                  {t.id === "check" && <a href="#checklist" className="btn btn-ghost btn-sm"><Icon name="MousePointerClick" size={15} />Онлайн толтыру</a>}
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+        <Reveal className="mt-6">
+          <div id="checklist" className="card p-6 md:p-8" style={{ background: "var(--surface-solid)", scrollMarginTop: 90 }}>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <div className="eyebrow">Интерактивті чек-лист</div>
+                <h3 className="font-bold text-[22px] mt-2">Кейс жұмысының қадамдары</h3>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="nums font-bold text-[28px]" style={{ color: "var(--green)" }}>{n}<span className="text-[16px] muted">/{CHECKLIST.length}</span></span>
+                <button className="btn btn-ghost btn-sm" onClick={() => setDone({})}><Icon name="RotateCcw" size={15} />Тазалау</button>
+                <button className="btn btn-primary btn-sm" onClick={() => dl(TEMPLATES[5])}><Icon name="Download" size={15} />Толтырылғанын жүктеу</button>
+              </div>
+            </div>
+            <div className="h-2 rounded-full mt-5 overflow-hidden" style={{ background: "var(--green-soft)" }}>
+              <motion.div className="h-full rounded-full" animate={{ width: `${(n / CHECKLIST.length) * 100}%` }} transition={{ duration: .5, ease }} style={{ background: "linear-gradient(90deg,var(--green2),var(--gold))" }} />
+            </div>
+            <ul className="grid md:grid-cols-2 gap-2 mt-6">
+              {CHECKLIST.map((c, i) => (
+                <li key={i}>
+                  <label htmlFor={"chk-" + i} className="flex gap-3 items-start p-3 rounded-xl cursor-pointer transition-colors" style={{ background: done[i] ? "var(--ok-soft)" : "transparent" }}>
+                    <input id={"chk-" + i} type="checkbox" checked={!!done[i]} onChange={() => setDone(d => ({ ...d, [i]: !d[i] }))} className="mt-1 w-4 h-4 accent-[#1E5C46]" />
+                    <span className="text-[15px]" style={{ textDecoration: done[i] ? "line-through" : "none", color: done[i] ? "var(--ink2)" : "var(--ink)" }}><span className="nums mono mr-2" style={{ color: "var(--ink3)" }}>{String(i + 1).padStart(2, "0")}</span>{c}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <p className="text-[12.5px] muted mt-4">Белгілер тек осы құрылғыдағы браузерде сақталады.</p>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 12. Рефлексия ---------- */
+const REFLECT = [
+  { icon: "Award", t: "Жетістіктер", items: ["Мәселе ерте анықталып, құжатпен рәсімделді", "Алты тарап бір жоспар бойынша жұмыс істеді", "Отбасы кейске серіктес ретінде тартылды", "Құпиялылық пен әдептілік қағидаттары сақталды", "Оқушы мектепті бітіріп, студент атанды"] },
+  { icon: "AlertTriangle", t: "Шектеулер", items: ["Сапа индикаторлары сипаттамалы, өлшенетін көрсеткіштер аз", "Дербес жоспар кезеңі қысқа (2 ай)", "Қорытынды анықтамалар мен фото есеп кейс папкасына әлі тіркелмеген", "Құжаттарда күндер мен сынып литерінде сәйкессіздік бар, оларды түзету қажет", "Оқушының өз пікірі (кері байланысы) құжатталмаған"] },
+  { icon: "Sparkles", t: "Тиімді әдістер", items: ["Салааралық психологиялық қолдау тобының отырысы", "Бағыттарға бөлінген дербес жоспар", "Сыныптағы кемсітусіз ахуалды мақсатты қалыптастыру", "Үйге бару және ата-анаға кеңес", "Кәсіби бағдар кездесулері"] },
+  { icon: "TrendingUp", t: "Жетілдіру жолдары", items: ["Бір цифрлық кейс картасы, барлық мамандарға ортақ", "Әр бағытқа өлшенетін бастапқы және соңғы көрсеткіш", "Оқушының өзін-өзі бағалау парағы", "Түлекпен келісім бойынша кейінгі байланыс", "«ҚОЛДАУ» алгоритмін басқа кейстерге енгізу"] }
+];
+const COMPARE = [
+  ["Ақпаратты сақтау", "Қағаз папкалар, әр маманда бөлек", "Бір цифрлық кейс картасы, рұқсат деңгейімен"],
+  ["Мамандардың байланысы", "Отырыс сайын ғана", "Ортақ жоспар, мерзімі мен жауаптысы көрінеді"],
+  ["Жоспарлау", "Жалпы тармақтар", "Бағыт, мақсат, индикатор және орындалу мәртебесі"],
+  ["Нәтижені бағалау", "Сипаттамалы қорытынды", "Ай сайынғы мониторинг кестесі, расталған және жоспарланған бөлек"],
+  ["Отбасымен жұмыс", "Шақыру және ақпараттандыру", "Серіктестік: келісім, кездесу хаттамасы, ортақ қадамдар"],
+  ["Тәжірибе тарату", "Баяндама, қағаз есеп", "Ашық сандықша: тегін үлгілер, чек-лист, көмекші"],
+  ["Құпиялылық", "Құжат көшірмелері таралуы мүмкін", "Анонимдеу, код арқылы белгілеу, келісім шегіндегі фото"]
+];
+function Reflection() {
+  return (
+    <section id="reflection" className="section">
+      <div className="wrap">
+        <SectionHead num="10" eyebrow="Рефлексия және қорытынды" title="Не <em>сәтті</em> болды, нені жақсарту керек" lead="Тәжірибе сын тұрғысынан бағаланды: жетістіктермен бірге шектеулер де ашық көрсетілді." />
+        <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
+          {REFLECT.map((r, i) => (
+            <Reveal key={i} delay={i * .06}>
+              <div className="card lift h-full p-6" style={{ background: "var(--surface-solid)" }}>
+                <span className="grid place-items-center w-11 h-11 rounded-xl" style={{ background: i === 1 ? "var(--plan-soft)" : "var(--green-soft)", color: i === 1 ? "var(--plan)" : "var(--green)" }}><Icon name={r.icon} size={20} /></span>
+                <h3 className="font-bold text-[19px] mt-5">{r.t}</h3>
+                <ul className="mt-3 grid gap-2.5 text-[14.5px]">{r.items.map((x, k) => <li key={k} className="flex gap-2"><span className="mt-[9px] w-1.5 h-1.5 rounded-full shrink-0" style={{ background: "var(--gold)" }} /><span className="muted">{x}</span></li>)}</ul>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+        <div id="compare" style={{ scrollMarginTop: 90 }} className="mt-16">
+          <Reveal><h3 className="font-bold" style={{ fontSize: "clamp(22px,2.6vw,30px)" }}>Дәстүрлі кейс жұмысы мен цифрлық кейс-менеджмент</h3></Reveal>
+          <Reveal className="card mt-6 overflow-hidden" >
+            <div className="scroll-x">
+              <table className="tbl" style={{ minWidth: 680 }}>
+                <thead><tr><th style={{ width: "22%" }}>Өлшем</th><th>Дәстүрлі кейс жұмысы</th><th style={{ color: "var(--green)" }}>QOLDAU цифрлық моделі</th></tr></thead>
+                <tbody>{COMPARE.map((r, i) => <tr key={i}><td className="font-semibold">{r[0]}</td><td className="muted">{r[1]}</td><td><span className="flex gap-2"><Icon name="Check" size={17} className="shrink-0 mt-0.5" style={{ color: "var(--green)" }} />{r[2]}</span></td></tr>)}</tbody>
+              </table>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Criteria() {
+  return (
+    <section id="criteria" className="section" style={{ background: "var(--bg2)" }}>
+      <div className="wrap">
+        <SectionHead eyebrow="Байқау талаптарына сәйкестік" title="Бағалау <em>критерийлері</em> сайттың қай жерінде" lead="Байқаудың әрбір көрсеткіші сайттың нақты бөлімімен байланыстырылды. Көрсеткішті басып, сол бөлімге өтіңіз." />
+        <div className="grid md:grid-cols-2 gap-4">
+          {CRITERIA.map((g, i) => (
+            <Reveal key={i} delay={i * .06}>
+              <div className="card h-full p-6" style={{ background: "var(--surface-solid)" }}>
+                <div className="flex items-center gap-3"><span className="serif nums" style={{ fontSize: 40, lineHeight: .8, color: "var(--gold)", fontStyle: "italic" }}>{i + 1}</span><h3 className="font-bold text-[17px] leading-snug">{g.group}</h3></div>
+                <ul className="mt-5 grid gap-1.5">
+                  {g.items.map(([t, id], k) => (
+                    <li key={k}><a href={"#" + id} className="flex items-center justify-between gap-3 p-3 rounded-xl transition-colors hover:bg-[var(--green-soft)]">
+                      <span className="flex gap-2.5 text-[14.5px]"><Icon name="CheckCircle2" size={17} className="shrink-0 mt-0.5" style={{ color: "var(--green)" }} />{t}</span>
+                      <span className="mono shrink-0 flex items-center gap-1" style={{ color: "var(--ink3)" }}>{(NAV.find(n => n[0] === id) || [0, id === "compare" ? "Кесте" : ""])[1]}<Icon name="ArrowUpRight" size={13} /></span>
+                    </a></li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Final() {
+  const lines = ["Әр бала қолдауға лайық.", "Әр баланың арманы құнды.", "Әр баланың болашағы маңызды."];
+  return (
+    <section id="final" className="relative overflow-hidden" style={{ background: "#0B2219", color: "#F2ECDD" }}>
+      <div aria-hidden="true" className="absolute inset-0" style={{ background: "radial-gradient(60% 70% at 50% 110%, rgba(214,178,106,.35), transparent 70%)" }} />
+      <div className="grain" />
+      <div className="wrap relative text-center" style={{ paddingBlock: "clamp(96px,14vw,200px)" }}>
+        <Reveal><Icon name="Quote" size={34} className="mx-auto" style={{ color: "#E9CD8E" }} /></Reveal>
+        <div className="mt-8 grid gap-2">
+          {lines.map((l, i) => (
+            <motion.p key={i} initial={{ opacity: .1, y: 30, filter: "blur(6px)" }} whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }} viewport={{ once: true, amount: .5 }} transition={{ duration: 1.1, ease, delay: i * .35 }}
+              className="serif" style={{ fontSize: "clamp(34px,6.4vw,88px)", lineHeight: 1.05, fontStyle: i === 2 ? "italic" : "normal", fontWeight: 600, color: i === 2 ? "#F7E3B4" : "#F2ECDD" }}>{l}</motion.p>
+          ))}
+        </div>
+        <Reveal delay={.6} className="mt-14 flex flex-col items-center gap-4">
+          <Logo light big />
+          <p className="text-[14px]" style={{ color: "rgba(242,236,221,.6)" }}>{CONFIG.slogan}</p>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer style={{ background: "#06120D", color: "rgba(242,236,221,.6)" }}>
+      <div className="wrap py-10 grid md:grid-cols-3 gap-6 text-[13.5px]">
+        <div><b style={{ color: "#F2ECDD" }}>QOLDAU</b> — {CONFIG.subtitle}.<br />{CONFIG.school.name ? CONFIG.school.name + ". " : ""}Автор: {CONFIG.author}.</div>
+        <div className="flex gap-2"><Icon name="Lock" size={16} className="shrink-0 mt-0.5" style={{ color: "#E9CD8E" }} />Оқушының жеке деректері сайтта жарияланбайды. Фото мен видео тек жазбаша келісім шегінде қолданылады.</div>
+        <div className="flex gap-2"><Icon name="FileText" size={16} className="shrink-0 mt-0.5" style={{ color: "#E9CD8E" }} />Дереккөздер: дабыл парағы, ПҚ тобының хаттамасы, кейс картасы, бағалау парақтары, дербес жоспар.</div>
+      </div>
+    </footer>
+  );
+}
+
+/* ---------- 11. Әдістемелік көмекші ---------- */
+function Assistant() {
+  const [open, setOpen] = useState(false);
+  const [msgs, setMsgs] = useState([{ from: "bot", text: "Сәлеметсіз бе! Мен QOLDAU әдістемелік көмекшісімін. Кейс жұмысы бойынша дайын әдістемелік жауаптар беремін. Сұрақты таңдаңыз." }]);
+  const [typing, setTyping] = useState(false);
+  const [input, setInput] = useState("");
+  const endRef = useRef();
+  useEffect(() => { endRef.current && endRef.current.scrollIntoView({ behavior: "smooth", block: "end" }); }, [msgs, typing, open]);
+  const ask = (q) => {
+    const item = CHAT.find(c => c.q === q);
+    setMsgs(m => [...m, { from: "me", text: q }]); setTyping(true);
+    setTimeout(() => { setTyping(false); setMsgs(m => [...m, { from: "bot", text: item ? item.a : match(q) }]); }, 650);
+  };
+  const match = (q) => {
+    const s = q.toLowerCase();
+    const keys = [["бастал", 0], ["ашу", 0], ["жеке", 1], ["оқушымен", 1], ["ата-ана", 2], ["ата ана", 2], ["отбасы", 2], ["жоспар", 3], ["нәтиже", 4], ["баға", 4], ["құпия", 5], ["дерек", 5], ["фото", 5]];
+    const hit = keys.find(([k]) => s.includes(k));
+    return hit ? CHAT[hit[1]].a : "Бұл сұраққа дайын жауап жоқ. Төмендегі тақырыптардың бірін таңдаңыз немесе сұрақты «жоспар», «ата-ана», «нәтиже», «құпиялылық» сөздерімен қайта жазып көріңіз.";
+  };
+  const submit = e => { e.preventDefault(); const q = input.trim(); if (!q) return; setInput(""); setMsgs(m => [...m, { from: "me", text: q }]); setTyping(true); setTimeout(() => { setTyping(false); setMsgs(m => [...m, { from: "bot", text: match(q) }]); }, 650); };
+  return (
+    <div className="fixed z-[75]" style={{ right: "calc(16px + env(safe-area-inset-right,0px))", bottom: "calc(16px + env(safe-area-inset-bottom,0px))" }}>
+      <AnimatePresence>
+        {open && (
+          <motion.div initial={{ opacity: 0, y: 20, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: .96 }} transition={{ duration: .3, ease }}
+            className="mb-3 flex flex-col overflow-hidden" style={{ width: "min(380px, calc(100vw - 32px))", height: "min(560px, calc(100svh - 120px))", background: "var(--surface-solid)", border: "1px solid var(--line)", borderRadius: 24, boxShadow: "0 30px 80px -20px rgba(0,0,0,.45)" }} role="dialog" aria-label="Әдістемелік көмекші">
+            <div className="p-4 flex items-center gap-3" style={{ background: "linear-gradient(160deg,#0F3D2E,#0B2A20)", color: "#F2ECDD" }}>
+              <span className="grid place-items-center w-10 h-10 rounded-xl" style={{ background: "rgba(233,205,142,.16)", color: "#E9CD8E" }}><Icon name="MessagesSquare" size={19} /></span>
+              <div className="flex-1 min-w-0"><div className="font-semibold text-[15px]">QOLDAU көмекшісі</div><div className="text-[12px]" style={{ color: "rgba(242,236,221,.65)" }}>Интерактивті әдістемелік көмекші</div></div>
+              <button onClick={() => setOpen(false)} className="icon-btn" style={{ color: "#F2ECDD", borderColor: "rgba(242,236,221,.2)", background: "transparent" }} aria-label="Көмекшіні жабу"><Icon name="X" size={17} /></button>
+            </div>
+            <div className="flex-1 overflow-y-auto thin-scroll p-4 grid gap-3 content-start" aria-live="polite">
+              {msgs.map((m, i) => (
+                <div key={i} className={"max-w-[88%] px-4 py-3 text-[14.5px] leading-relaxed " + (m.from === "me" ? "justify-self-end" : "justify-self-start")}
+                  style={{ borderRadius: m.from === "me" ? "18px 18px 4px 18px" : "18px 18px 18px 4px", background: m.from === "me" ? "var(--btn)" : "var(--green-soft)", color: m.from === "me" ? "var(--btn-ink)" : "var(--ink)" }}>{m.text}</div>
+              ))}
+              {typing && <div className="justify-self-start px-4 py-3 rounded-2xl flex gap-1" style={{ background: "var(--green-soft)" }}>{[0, 1, 2].map(i => <motion.span key={i} className="w-1.5 h-1.5 rounded-full" style={{ background: "var(--ink3)" }} animate={{ opacity: [.3, 1, .3] }} transition={{ repeat: Infinity, duration: 1, delay: i * .2 }} />)}</div>}
+              <div className="flex flex-wrap gap-1.5 mt-1">
+                {CHAT.map(c => <button key={c.q} onClick={() => ask(c.q)} className="text-left text-[13px] px-3 py-2 rounded-xl transition-colors" style={{ border: "1px solid var(--line)", color: "var(--ink)" }}>{c.q}</button>)}
+              </div>
+              <div ref={endRef} />
+            </div>
+            <form onSubmit={submit} className="p-3 flex gap-2" style={{ borderTop: "1px solid var(--line)" }}>
+              <label htmlFor="assistant-input" className="sr-only">Сұрағыңыз</label>
+              <input id="assistant-input" value={input} onChange={e => setInput(e.target.value)} placeholder="Сұрақ жазыңыз…" className="flex-1 min-w-0 px-4 py-2.5 rounded-xl text-[14.5px]" style={{ background: "var(--bg)", border: "1px solid var(--line)", color: "var(--ink)", outline: "none" }} />
+              <button type="submit" className="icon-btn" style={{ background: "var(--btn)", color: "var(--btn-ink)", borderColor: "transparent" }} aria-label="Жіберу"><Icon name="Send" size={17} /></button>
+            </form>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <motion.button onClick={() => setOpen(o => !o)} whileHover={{ scale: 1.05 }} whileTap={{ scale: .95 }} aria-label={open ? "Көмекшіні жабу" : "Әдістемелік көмекшіні ашу"} aria-expanded={open}
+        className="ml-auto flex items-center gap-2 rounded-full pl-4 pr-5 h-14" style={{ background: "#0F3D2E", color: "#F7E3B4", boxShadow: "0 18px 40px -12px rgba(15,61,46,.7), 0 0 0 1px rgba(233,205,142,.3)" }}>
+        <Icon name={open ? "X" : "MessagesSquare"} size={21} /><span className="hidden sm:inline font-semibold text-[14px]">Көмекші</span>
+      </motion.button>
+    </div>
+  );
+}
+
+/* ---------- QR-код ---------- */
+function QRModal({ open, onClose, toast }) {
+  const [url, setUrl] = useState(CONFIG.siteUrl || "");
+  const svg = useMemo(() => {
+    if (!url || !window.qrcode) return "";
+    try { const q = window.qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return ""; }
+  }, [url]);
+  const save = () => { if (!svg) return; const full = svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '); saveFile("QOLDAU_QR.svg", new Blob([full], { type: "image/svg+xml" }), toast); };
+  const copy = () => { navigator.clipboard && navigator.clipboard.writeText(url).then(() => toast("Сілтеме көшірілді")).catch(() => { const el = document.getElementById("qr-url"); el && el.select(); toast("Сілтемені белгілеп, көшіріңіз"); }); };
+  return (
+    <Modal open={open} onClose={onClose} label="QR-код">
+      <div className="p-7 md:p-9">
+        <div className="eyebrow">QR-код</div>
+        <h3 className="font-bold text-[24px] mt-2">Сайтқа апаратын QR-код</h3>
+        <p className="muted text-[14.5px] mt-2">Жарияланған сайттың мекенжайын қойыңыз. QR-код бірден жасалады. Тұрақты болуы үшін мекенжайды CONFIG.siteUrl өрісіне де жазыңыз.</p>
+        <label htmlFor="qr-url" className="mono block mt-6" style={{ color: "var(--ink3)" }}>Сайт URL мекенжайы</label>
+        <input id="qr-url" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://claude.ai/..." className="w-full mt-2 px-4 py-3 rounded-xl text-[15px]" style={{ background: "var(--bg)", border: "1px solid var(--line)", color: "var(--ink)" }} />
+        <div className="mt-6 grid place-items-center rounded-2xl p-6" style={{ background: "#fff", minHeight: 260 }}>
+          {svg ? <div style={{ width: 220, height: 220 }} dangerouslySetInnerHTML={{ __html: svg }} /> : <div className="text-center text-[14px]" style={{ color: "#4B5F56" }}><Icon name="QrCode" size={40} className="mx-auto mb-2" />URL енгізілген соң QR-код осында шығады</div>}
+        </div>
+        <div className="flex flex-wrap gap-2 mt-5">
+          <button className="btn btn-primary btn-sm" onClick={save} disabled={!svg} style={{ opacity: svg ? 1 : .5 }}><Icon name="Download" size={15} />SVG ретінде сақтау</button>
+          <button className="btn btn-ghost btn-sm" onClick={copy} disabled={!url}><Icon name="Copy" size={15} />Сілтемені көшіру</button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+/* ---------- PDF кейс қорытындысы ---------- */
+function PdfSheet() {
+  const h = { fontFamily: "Onest, Arial, sans-serif" };
+  const sec = (t) => <div style={{ marginTop: 22, fontSize: 11, letterSpacing: ".14em", textTransform: "uppercase", color: "#A87C2E", fontWeight: 700 }}>{t}</div>;
+  return (
+    <div id="pdf-sheet" style={{ ...h, padding: "48px 56px", fontSize: 12.5, lineHeight: 1.55 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", borderBottom: "2px solid #0F3D2E", paddingBottom: 14 }}>
+        <div><div style={{ fontWeight: 800, letterSpacing: ".2em", fontSize: 20, color: "#0F3D2E" }}>QOLDAU</div><div style={{ color: "#4B5F56", fontSize: 11 }}>цифрлық кейс-менеджмент · кейс қорытындысы</div></div>
+        <div style={{ fontFamily: "Cormorant Garamond, serif", fontStyle: "italic", fontSize: 22, color: "#A87C2E" }}>Сенімнен басталған жетістік</div>
+      </div>
+      {sec("Кейс паспорты")}
+      <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 8 }}><tbody>{PASSPORT.map((p, i) => <tr key={i}><td style={{ padding: "5px 8px", border: "1px solid #DCE3DE", width: "38%", color: "#4B5F56" }}>{p.k}</td><td style={{ padding: "5px 8px", border: "1px solid #DCE3DE", fontWeight: 600 }}>{p.v}</td></tr>)}</tbody></table>
+      {sec("Бастапқы жағдай")}
+      {PROBLEM.map((p, i) => <p key={i} style={{ margin: "6px 0" }}><b>{p.title}.</b> {p.text}</p>)}
+      {sec("Кейс кезеңдері")}
+      {TIMELINE.map(t => <p key={t.n} style={{ margin: "6px 0" }}><b>{t.n}. {t.title}</b> ({STATUS[t.status].label}; дереккөз: {t.doc}). {t.points.join(" ")}</p>)}
+      {sec("Қолдау командасы")}
+      {TEAM.map(t => <p key={t.id} style={{ margin: "5px 0" }}><b>{t.role}:</b> {t.done.join("; ")}.</p>)}
+      {sec("«ҚОЛДАУ» алгоритмі")}
+      {QOLDAU.map(q => <p key={q.l} style={{ margin: "4px 0" }}><b>{q.l} — {q.w}.</b> {q.c}</p>)}
+      {sec("Нәтиже")}
+      <p style={{ margin: "6px 0" }}>Оқушы мектепті аяқтап, білімін жалғастырды және бүгінде студент (автордың мәліметі). Пайыздық көрсеткіштер мен расталмаған медициналық нәтижелер келтірілмейді.</p>
+      {sec("Рефлексия")}
+      {REFLECT.map(r => <p key={r.t} style={{ margin: "5px 0" }}><b>{r.t}:</b> {r.items.join("; ")}.</p>)}
+      <div style={{ marginTop: 26, paddingTop: 12, borderTop: "1px solid #DCE3DE", color: "#7A8A82", fontSize: 10.5 }}>Оқушы анонимді түрде көрсетілген. Жеке деректер (аты-жөні, ЖСН, мекенжай, телефон, медициналық мәліметтер) құжатқа енгізілмеген.</div>
+    </div>
+  );
+}
+async function exportPdf(toast) {
+  const el = document.getElementById("pdf-sheet");
+  if (!el || !window.html2canvas || !window.jspdf) { toast("PDF кітапханасы жүктелмеді"); return; }
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+  const canvas = await window.html2canvas(el, { scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false, windowWidth: 900 });
+  const pdf = new window.jspdf.jsPDF({ unit: "pt", format: "a4" });
+  const pw = pdf.internal.pageSize.getWidth(), ph = pdf.internal.pageSize.getHeight();
+  const pageHpx = Math.floor(canvas.width * ph / pw);
+  let y = 0, page = 0;
+  while (y < canvas.height) {
+    const h = Math.min(pageHpx, canvas.height - y);
+    const c = document.createElement("canvas"); c.width = canvas.width; c.height = h;
+    const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, h); ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+    if (page > 0) pdf.addPage();
+    pdf.addImage(c.toDataURL("image/jpeg", .92), "JPEG", 0, 0, pw, h * pw / canvas.width);
+    y += h; page++;
+  }
+  await saveFile("QOLDAU_kejs_qorytyndysy.pdf", pdf.output("blob"), toast);
+}
+
+/* ---------- Toast ---------- */
+function useToast() {
+  const [t, setT] = useState(null);
+  const show = useCallback((msg) => { setT({ msg, id: Date.now() }); }, []);
+  useEffect(() => { if (!t) return; const x = setTimeout(() => setT(null), 3200); return () => clearTimeout(x); }, [t]);
+  const node = (
+    <div className="fixed left-1/2 -translate-x-1/2 z-[90] pointer-events-none" style={{ bottom: "calc(90px + env(safe-area-inset-bottom,0px))" }} aria-live="polite">
+      <AnimatePresence>{t && <motion.div key={t.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className="px-5 py-3 rounded-full text-[14px] font-medium flex items-center gap-2" style={{ background: "#0F3D2E", color: "#F7E3B4", boxShadow: "0 18px 40px -12px rgba(0,0,0,.5)" }}><Icon name="Check" size={16} />{t.msg}</motion.div>}</AnimatePresence>
+    </div>
+  );
+  return [show, node];
+}
+
+/* ---------- Презентация басқару панелі ---------- */
+function PresenterBar({ onExit }) {
+  const [idx, setIdx] = useState(0);
+  const go = useCallback((d) => {
+    const ids = SECTION_IDS.filter(id => document.getElementById(id));
+    let cur = 0; ids.forEach((id, i) => { if (document.getElementById(id).getBoundingClientRect().top < window.innerHeight * .4) cur = i; });
+    const n = Math.max(0, Math.min(ids.length - 1, cur + d));
+    document.getElementById(ids[n]).scrollIntoView({ behavior: "smooth" }); setIdx(n);
+  }, []);
+  useEffect(() => {
+    const k = e => { if (["ArrowRight", "PageDown", " "].includes(e.key) && !/INPUT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); go(1); } if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(-1); } if (e.key === "Escape") onExit(); };
+    const s = () => { const ids = SECTION_IDS.filter(id => document.getElementById(id)); let cur = 0; ids.forEach((id, i) => { if (document.getElementById(id).getBoundingClientRect().top < window.innerHeight * .4) cur = i; }); setIdx(cur); };
+    window.addEventListener("keydown", k); window.addEventListener("scroll", s, { passive: true });
+    return () => { window.removeEventListener("keydown", k); window.removeEventListener("scroll", s); };
+  }, [go]);
+  const total = SECTION_IDS.length;
+  return (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="fixed left-1/2 -translate-x-1/2 z-[78] flex items-center gap-2 p-2 rounded-full glass" style={{ bottom: "calc(16px + env(safe-area-inset-bottom,0px))", background: "color-mix(in srgb, var(--surface-solid) 85%, transparent)" }}>
+      <button className="icon-btn" onClick={() => go(-1)} aria-label="Алдыңғы слайд"><Icon name="ChevronLeft" size={18} /></button>
+      <span className="mono nums px-2" style={{ color: "var(--ink2)" }}>{String(idx + 1).padStart(2, "0")} / {total}</span>
+      <button className="icon-btn" onClick={() => go(1)} aria-label="Келесі слайд"><Icon name="ChevronRight" size={18} /></button>
+      <button className="btn btn-primary btn-sm" onClick={onExit}><Icon name="X" size={15} />Шығу</button>
+    </motion.div>
+  );
+}
+
+/* =====================================================================
+   5. ҚОСЫМША
+   ===================================================================== */
+function App() {
+  const themeCtl = useThemeState();
+  const [toast, toastNode] = useToast();
+  const [presenting, setPresenting] = useState(false);
+  const [isFs, setIsFs] = useState(false);
+  const [qr, setQr] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const videoRef = useRef(null);
+  useEffect(() => { const f = () => setIsFs(!!document.fullscreenElement); document.addEventListener("fullscreenchange", f); return () => document.removeEventListener("fullscreenchange", f); }, []);
+  useEffect(() => { document.documentElement.classList.toggle("presenting", presenting); }, [presenting]);
+  const fullscreen = () => {
+    const d = document.documentElement;
+    if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
+    const req = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (!req) { toast("Бұл құрылғыда толық экран режимі қолжетімсіз"); return; }
+    Promise.resolve(req.call(d)).catch(() => toast("Толық экран режимі бұл көріністе қолжетімсіз"));
+  };
+  const present = () => {
+    if (!presenting) { setPresenting(true); toast("Презентация режимі: → және ← пернелерімен ауысыңыз"); document.getElementById("top").scrollIntoView({ behavior: "smooth" }); }
+    else setPresenting(false);
+  };
+  const pdf = async () => { if (pdfBusy) return; setPdfBusy(true); toast("PDF дайындалуда…"); try { await exportPdf(toast); } catch (e) { toast("PDF жасау мүмкін болмады"); } setPdfBusy(false); };
+  return (
+    <MotionConfig reducedMotion="user">
+      <ScrollProgress />
+      <Nav onPresent={present} presenting={presenting} onFullscreen={fullscreen} isFs={isFs} onQR={() => setQr(true)} onPDF={pdf} themeCtl={themeCtl} pdfBusy={pdfBusy} />
+      <main>
+        <Hero onVideo={() => videoRef.current ? videoRef.current.play() : document.getElementById("video").scrollIntoView({ behavior: "smooth" })} />
+        <Passport />
+        <Problem />
+        <Timeline />
+        <Team />
+        <Algorithm />
+        <Plan />
+        <Gallery />
+        <VideoSection videoRef={videoRef} />
+        <Results />
+        <Toolbox toast={toast} />
+        <Reflection />
+        <Criteria />
+        <Final />
+      </main>
+      <Footer />
+      {!presenting && <Assistant />}
+      {presenting && <PresenterBar onExit={() => setPresenting(false)} />}
+      <QRModal open={qr} onClose={() => setQr(false)} toast={toast} />
+      {toastNode}
+    </MotionConfig>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+ReactDOM.createRoot(document.getElementById("pdf-root")).render(<PdfSheet />);
+</script>
+</body>
+</html>

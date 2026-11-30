@@ -1,0 +1,12 @@
+# Құпия кейс материалдары мен медиа
+*.docx
+*.doc
+*.pdf
+*.jpg
+*.jpeg
+*.png
+*.mp4
+*.mov
+*.zip
+.DS_Store
+Thumbs.db
